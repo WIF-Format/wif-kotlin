@@ -1,0 +1,2 @@
+*.wif -text
+*.expected.json text eol=lf

@@ -1,0 +1,36 @@
+; Shafts, Treadles, Threads and Entries of 0 or less.
+[WIF]
+Version=1.1
+Source Program=Test
+Date=December 21, 2026
+[WEAVING]
+Shafts=0
+Treadles=-2
+Rising Shed=1
+[COLOR PALETTE]
+Entries=0
+Range=0,255
+[COLOR TABLE]
+1=0,0,128
+2=255,255,255
+[WARP]
+Threads=0
+Color=1
+[WEFT]
+Threads=4
+Color=2
+[THREADING]
+1=1
+2=2
+3=3
+4=4
+[TIEUP]
+1=1,2
+2=2,3
+3=3,4
+4=1,4
+[TREADLING]
+1=1
+2=2
+3=3
+4=4

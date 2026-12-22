@@ -1,0 +1,60 @@
+[WIF]
+Version=1.1
+Source Program=Test
+Date=December 21, 2026
+
+[CONTENTS]
+WEAVING=1
+COLOR PALETTE=1
+COLOR TABLE=1
+WARP=1
+WEFT=1
+THREADING=1
+TIEUP=1
+TREADLING=1
+LIFTPLAN=1
+
+[WEAVING]
+Shafts=8
+Treadles=4
+Rising Shed=1
+
+[COLOR PALETTE]
+Entries=2
+Range=0,255
+
+[COLOR TABLE]
+1=0,0,128
+2=255,255,255
+
+[WARP]
+Threads=4
+Color=1
+
+[WEFT]
+Threads=4
+Color=2
+
+[THREADING]
+1=1
+2=3
+3=3
+4=4
+
+[TIEUP]
+1=1,2
+2=2,3
+3=3,4
+4=1,4
+
+[TREADLING]
+1=1
+2=2
+3=3
+4=4
+
+[LIFTPLAN]
+1=1,2
+2=2,3
+3=3,4
+4=1,4

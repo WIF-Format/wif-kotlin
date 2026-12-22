@@ -1,0 +1,6 @@
+wif-kotlin
+Copyright 2026 the WIF-Format contributors
+
+This product is a Kotlin library for the WIF (Weaving Information File) format.
+The WIF format itself is the work of Ravi Nielsen and the 1996-97 WIF developer
+groups, and is not owned by anyone.

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/WIF-Format/wif-kotlin/blob/main/wif/src/jvmTest/resources/malformed/expected.schema.json",
+  "title": "Expected result of reading a WIF file",
+  "description": "What a WIF 1.1 file means once read, as a program would use it: defaults applied to every end and pick, and colors scaled to 0-255. Each name.expected.json describes the name.wif next to it. Every field is always present; null means the file does not give a usable value. The diagnostic messages are the wording of the library that wrote the file, so a different library should compare the values and only the severities of the messages.",
+  "type": "object",
+  "required": ["header", "text", "notes", "weaving", "colors", "warp", "weft", "ends", "picks", "tieup",
+    "otherSections", "readDiagnostics", "writeDiagnostics"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "The location of this schema, for editors.",
+      "type": "string"
+    },
+    "header": {
+      "description": "The [WIF] section.",
+      "type": "object",
+      "required": ["version", "sourceProgram", "sourceVersion", "date", "developers"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "$ref": "#/$defs/text" },
+        "sourceProgram": { "$ref": "#/$defs/text" },
+        "sourceVersion": { "$ref": "#/$defs/text" },
+        "date": { "description": "Free text, exactly as written.", "$ref": "#/$defs/text" },
+        "developers": { "description": "A company or developer name. Null when the file gives an e-mail address, which is never read.", "$ref": "#/$defs/text" }
+      }
+    },
+    "text": {
+      "description": "The [TEXT] section. Contact details are never read.",
+      "type": "object",
+      "required": ["title", "author"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "author": { "$ref": "#/$defs/text" }
+      }
+    },
+    "notes": {
+      "description": "The [NOTES] rows that are present, by row number. Missing rows stay missing.",
+      "$ref": "#/$defs/rows",
+      "additionalProperties": { "type": "string" }
+    },
+    "weaving": {
+      "description": "The [WEAVING] section.",
+      "type": "object",
+      "required": ["shafts", "treadles", "risingShed"],
+      "additionalProperties": false,
+      "properties": {
+        "shafts": { "$ref": "#/$defs/count" },
+        "treadles": { "$ref": "#/$defs/count" },
+        "risingShed": { "description": "Null when the file leaves it out or it cannot be read; programs then usually assume a rising shed.", "type": ["boolean", "null"] }
+      }
+    },
+    "colors": {
+      "description": "The [COLOR TABLE] rows that could be read, by row number, scaled to 0-255 using the palette's Range (0-255 when Range is missing or cannot be read).",
+      "$ref": "#/$defs/rows",
+      "additionalProperties": {
+        "type": "array",
+        "prefixItems": [{ "$ref": "#/$defs/channel" }, { "$ref": "#/$defs/channel" }, { "$ref": "#/$defs/channel" }],
+        "items": false,
+        "minItems": 3
+      }
+    },
+    "warp": { "$ref": "#/$defs/threadSettings" },
+    "weft": { "$ref": "#/$defs/threadSettings" },
+    "ends": {
+      "description": "Every warp end, with the [WARP] defaults applied. There are [WARP] Threads ends, or, without a usable Threads, as many as the highest row in the warp sections.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["end", "shafts", "color", "spacing", "thickness"],
+        "additionalProperties": false,
+        "properties": {
+          "end": { "description": "Numbered from 1, in order.", "type": "integer", "minimum": 1 },
+          "shafts": { "description": "The shafts this end is threaded on; empty when it is not threaded.", "$ref": "#/$defs/numbers" },
+          "color": { "$ref": "#/$defs/colorIndex" },
+          "spacing": { "$ref": "#/$defs/measure" },
+          "thickness": { "$ref": "#/$defs/measure" }
+        }
+      }
+    },
+    "picks": {
+      "description": "Every weft pick, with the [WEFT] defaults applied, counted the same way as the ends.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pick", "treadles", "lift", "color", "spacing", "thickness"],
+        "additionalProperties": false,
+        "properties": {
+          "pick": { "description": "Numbered from 1, in order.", "type": "integer", "minimum": 1 },
+          "treadles": { "description": "The treadles pressed, from [TREADLING]; empty for none.", "$ref": "#/$defs/numbers" },
+          "lift": { "description": "The shafts raised, from [LIFTPLAN] as the file gives it; empty for none. Not worked out from the tie-up.", "$ref": "#/$defs/numbers" },
+          "color": { "$ref": "#/$defs/colorIndex" },
+          "spacing": { "$ref": "#/$defs/measure" },
+          "thickness": { "$ref": "#/$defs/measure" }
+        }
+      }
+    },
+    "tieup": {
+      "description": "The [TIEUP] rows that are present, by treadle number: the shafts tied to each treadle.",
+      "$ref": "#/$defs/rows",
+      "additionalProperties": { "$ref": "#/$defs/numbers" }
+    },
+    "otherSections": {
+      "description": "Sections that are not part of WIF 1.1, private sections included, in file order. Names are upper case with single spaces.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "readDiagnostics": {
+      "description": "What the reader reported, in file order, then the reports not tied to a line.",
+      "$ref": "#/$defs/diagnostics"
+    },
+    "writeDiagnostics": {
+      "description": "What the writer reported when writing name.written.wif from the file.",
+      "$ref": "#/$defs/diagnostics"
+    }
+  },
+  "$defs": {
+    "text": { "type": ["string", "null"] },
+    "count": { "description": "Above 0, or null when missing, 0 or less, or unreadable.", "type": ["integer", "null"], "minimum": 1 },
+    "channel": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "colorIndex": { "description": "A [COLOR TABLE] row number. It may name a row the table does not have; that is reported in the diagnostics.", "type": ["integer", "null"] },
+    "measure": { "description": "In the side's Units; never below 0. Null when not given.", "type": ["number", "null"], "minimum": 0 },
+    "numbers": { "description": "Shaft or treadle numbers. 0, which means none, is left out.", "type": "array", "items": { "type": "integer", "minimum": 1 } },
+    "rows": { "type": "object", "propertyNames": { "pattern": "^[1-9][0-9]*$" } },
+    "threadSettings": {
+      "description": "The [WARP] or [WEFT] section.",
+      "type": "object",
+      "required": ["threads", "color", "units", "spacing", "thickness"],
+      "additionalProperties": false,
+      "properties": {
+        "threads": { "$ref": "#/$defs/count" },
+        "color": { "$ref": "#/$defs/colorIndex" },
+        "units": { "description": "As read. DECIPOINTS is only ever read; writers write Inches in its place.", "enum": ["INCHES", "CENTIMETERS", "DECIPOINTS", null] },
+        "spacing": { "$ref": "#/$defs/measure" },
+        "thickness": { "$ref": "#/$defs/measure" }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "description": "SEVERITY: message, then the section in brackets and the line number in parentheses when known. INFO is legal but worth knowing; WARNING is something skipped, changed or missing; ERROR is a failed extension.",
+        "type": "string",
+        "pattern": "^(INFO|WARNING|ERROR): .+"
+      }
+    }
+  }
+}

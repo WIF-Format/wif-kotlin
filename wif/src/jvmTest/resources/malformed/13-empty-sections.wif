@@ -1,0 +1,41 @@
+; A [TIEUP] header with no rows, an empty [TEXT], and notes with a gap.
+[WIF]
+Version=1.1
+Source Program=Test
+Date=December 21, 2026
+[TEXT]
+[NOTES]
+1=first line
+3=third line
+[WEAVING]
+Shafts=4
+Treadles=4
+Rising Shed=1
+[COLOR PALETTE]
+Entries=2
+Range=0,255
+[COLOR TABLE]
+1=0,0,128
+2=255,255,255
+[WARP]
+Threads=4
+Color=1
+[WEFT]
+Threads=4
+Color=2
+[THREADING]
+1=1
+2=2
+3=3
+4=4
+[TIEUP]
+[TREADLING]
+1=1
+2=2
+3=3
+4=4
+[LIFTPLAN]
+1=1,2
+2=2,3
+3=3,4
+4=1,4

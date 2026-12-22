@@ -1,0 +1,28 @@
+{
+  "$schema": "expected.schema.json",
+  "header": {"version": "1.1", "sourceProgram": "Test", "sourceVersion": null, "date": "December 21, 2026", "developers": null},
+  "text": {"title": null, "author": null},
+  "notes": {},
+  "weaving": {"shafts": 4, "treadles": 4, "risingShed": true},
+  "colors": {"1": [0,0,128], "2": [255,255,255]},
+  "warp": {"threads": 4, "color": 1, "units": null, "spacing": null, "thickness": null},
+  "weft": {"threads": 4, "color": 2, "units": null, "spacing": null, "thickness": null},
+  "ends": [
+    {"end": 1, "shafts": [1], "color": 1, "spacing": null, "thickness": null},
+    {"end": 2, "shafts": [2], "color": 1, "spacing": null, "thickness": null},
+    {"end": 3, "shafts": [3], "color": 1, "spacing": null, "thickness": null},
+    {"end": 4, "shafts": [4], "color": 1, "spacing": null, "thickness": null}
+  ],
+  "picks": [
+    {"pick": 1, "treadles": [1], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 2, "treadles": [2], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 3, "treadles": [3], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 4, "treadles": [4], "lift": [], "color": 2, "spacing": null, "thickness": null}
+  ],
+  "tieup": {"1": [1,2], "2": [2,3], "3": [3,4], "4": [1,4]},
+  "otherSections": [],
+  "readDiagnostics": [
+    "WARNING: Range value '0' is not valid; ignored [COLOR PALETTE] (line 12)"
+  ],
+  "writeDiagnostics": []
+}

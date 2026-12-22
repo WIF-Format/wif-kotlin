@@ -1,0 +1,127 @@
+[WIF]
+Version=1.1
+Source Program=Awesome App
+Source Version=1.0
+Date=October 6, 2016
+
+[CONTENTS]
+WEAVING=1
+WEFT=1
+WARP=1
+WARP COLORS=1
+WEFT COLORS=1
+COLOR PALETTE=1
+THREADING=1
+TREADLING=1
+TIEUP=1
+NOTES=1
+PRIVATE AWESOME APP=1
+LIFTPLAN=0
+
+[WEAVING]
+Rising Shed=1
+Shafts=4
+Treadles=4
+
+[COLOR PALETTE]
+Entries=2
+Range=0,255
+
+
+[COLOR TABLE]
+1=141,13,150
+2=93,115,168
+[WARP]
+Threads=16
+Color=1
+
+[WEFT]
+Threads=16
+Color=2
+
+
+[THREADING]
+1=1
+2=2
+3=3
+4=4
+5=1
+6=2
+7=3
+8=4
+9=1
+10=2
+11=3
+12=4
+13=1
+14=2
+15=3
+16=4
+
+[WARP COLORS]
+1=1
+2=2
+3=1
+4=2
+5=1
+6=2
+7=1
+8=2
+9=2
+10=1
+11=2
+12=1
+13=2
+14=1
+15=2
+16=1
+
+[TREADLING]
+1=1
+2=2
+3=3
+4=4
+5=1
+6=2
+7=3
+8=4
+9=1
+10=2
+11=3
+12=4
+13=1
+14=2
+15=3
+16=4
+
+[WEFT COLORS]
+1=1
+2=2
+3=1
+4=2
+5=1
+6=2
+7=1
+8=2
+9=2
+10=1
+11=2
+12=1
+13=2
+14=1
+15=2
+16=1
+
+[TIEUP]
+1=2,4
+2=1,3
+3=2,4
+4=1,3
+
+[PRIVATE AWESOME APP]
+Sparkles=1
+
+[NOTES]
+1=Awesome App Import
+2=Classic color n' weave.  The structure is plain weave but the design is create by alternating colors.
+

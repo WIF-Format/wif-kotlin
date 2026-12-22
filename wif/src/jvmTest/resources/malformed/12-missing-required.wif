@@ -1,0 +1,30 @@
+; No [WIF] section, no weft Threads, no Treadles, and Spacing without Units.
+[WEAVING]
+Shafts=4
+[COLOR PALETTE]
+Entries=2
+Range=0,255
+[COLOR TABLE]
+1=0,0,128
+2=255,255,255
+[WARP]
+Threads=4
+Color=1
+Spacing=0.05
+[WEFT]
+Color=2
+[THREADING]
+1=1
+2=2
+3=3
+4=4
+[TIEUP]
+1=1,2
+2=2,3
+3=3,4
+4=1,4
+[TREADLING]
+1=1
+2=2
+3=3
+4=4

@@ -1,0 +1,29 @@
+# Checks that every malformed-file expected result matches expected.schema.json.
+name: Expected results schema
+
+on:
+  pull_request:
+    paths:
+      - "wif/src/jvmTest/resources/malformed/**"
+      - "tools/check-expected-schema.py"
+      - ".github/workflows/expected-schema.yml"
+  push:
+    branches: [main]
+    paths:
+      - "wif/src/jvmTest/resources/malformed/**"
+      - "tools/check-expected-schema.py"
+      - ".github/workflows/expected-schema.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "jsonschema>=4.18,<5"
+      - run: python3 tools/check-expected-schema.py

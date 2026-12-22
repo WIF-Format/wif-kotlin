@@ -1,0 +1,37 @@
+{
+  "$schema": "expected.schema.json",
+  "header": {"version": "1.1", "sourceProgram": "Test", "sourceVersion": null, "date": "December 21, 2026", "developers": null},
+  "text": {"title": null, "author": null},
+  "notes": {},
+  "weaving": {"shafts": null, "treadles": 4, "risingShed": null},
+  "colors": {"1": [0,0,128]},
+  "warp": {"threads": 4, "color": 1, "units": null, "spacing": null, "thickness": null},
+  "weft": {"threads": 4, "color": 2, "units": null, "spacing": null, "thickness": null},
+  "ends": [
+    {"end": 1, "shafts": [1], "color": 1, "spacing": null, "thickness": null},
+    {"end": 2, "shafts": [], "color": 1, "spacing": null, "thickness": null},
+    {"end": 3, "shafts": [3], "color": 1, "spacing": null, "thickness": null},
+    {"end": 4, "shafts": [4], "color": 1, "spacing": null, "thickness": null}
+  ],
+  "picks": [
+    {"pick": 1, "treadles": [1], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 2, "treadles": [2], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 3, "treadles": [3], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 4, "treadles": [4], "lift": [], "color": 2, "spacing": null, "thickness": null}
+  ],
+  "tieup": {"1": [1,2], "2": [2,3], "3": [3,4], "4": [1,4]},
+  "otherSections": [],
+  "readDiagnostics": [
+    "WARNING: Shafts value 'four' is not valid; ignored [WEAVING] (line 7)",
+    "WARNING: Rising Shed value 'maybe' is not valid; ignored [WEAVING] (line 9)",
+    "WARNING: Row 2 value '255,255' is not valid; skipped [COLOR TABLE] (line 15)",
+    "WARNING: Row 2 value 'x' is not valid; skipped [THREADING] (line 24)",
+    "WARNING: Row 1 value 'red' is not valid; skipped [WARP COLORS] (line 38)",
+    "WARNING: Color indices not in [COLOR TABLE]: [2] [WEFT]"
+  ],
+  "writeDiagnostics": [
+    "WARNING: No shaft count; wrote 4, the highest shaft used [WEAVING]",
+    "INFO: Palette Entries was 2; wrote 1, the table's size [COLOR PALETTE]",
+    "WARNING: Color indices not in the color table: [2] [WEFT]"
+  ]
+}

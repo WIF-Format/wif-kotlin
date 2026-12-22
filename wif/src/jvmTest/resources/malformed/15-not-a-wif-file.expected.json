@@ -1,0 +1,23 @@
+{
+  "$schema": "expected.schema.json",
+  "header": {"version": null, "sourceProgram": null, "sourceVersion": null, "date": null, "developers": null},
+  "text": {"title": null, "author": null},
+  "notes": {},
+  "weaving": {"shafts": null, "treadles": null, "risingShed": null},
+  "colors": {},
+  "warp": {"threads": null, "color": null, "units": null, "spacing": null, "thickness": null},
+  "weft": {"threads": null, "color": null, "units": null, "spacing": null, "thickness": null},
+  "ends": [],
+  "picks": [],
+  "tieup": {},
+  "otherSections": [],
+  "readDiagnostics": [
+    "WARNING: Text before the first section ignored (line 2)",
+    "WARNING: Text before the first section ignored (line 3)",
+    "WARNING: No sections found; this is not a WIF file"
+  ],
+  "writeDiagnostics": [
+    "WARNING: No Source Program; the format requires one [WIF]",
+    "WARNING: No Date; the format requires one [WIF]"
+  ]
+}

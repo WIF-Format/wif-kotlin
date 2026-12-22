@@ -1,0 +1,34 @@
+{
+  "$schema": "expected.schema.json",
+  "header": {"version": null, "sourceProgram": null, "sourceVersion": null, "date": null, "developers": null},
+  "text": {"title": null, "author": null},
+  "notes": {},
+  "weaving": {"shafts": 4, "treadles": null, "risingShed": null},
+  "colors": {"1": [0,0,128], "2": [255,255,255]},
+  "warp": {"threads": 4, "color": 1, "units": null, "spacing": 0.05, "thickness": null},
+  "weft": {"threads": null, "color": 2, "units": null, "spacing": null, "thickness": null},
+  "ends": [
+    {"end": 1, "shafts": [1], "color": 1, "spacing": 0.05, "thickness": null},
+    {"end": 2, "shafts": [2], "color": 1, "spacing": 0.05, "thickness": null},
+    {"end": 3, "shafts": [3], "color": 1, "spacing": 0.05, "thickness": null},
+    {"end": 4, "shafts": [4], "color": 1, "spacing": 0.05, "thickness": null}
+  ],
+  "picks": [
+    {"pick": 1, "treadles": [1], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 2, "treadles": [2], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 3, "treadles": [3], "lift": [], "color": 2, "spacing": null, "thickness": null},
+    {"pick": 4, "treadles": [4], "lift": [], "color": 2, "spacing": null, "thickness": null}
+  ],
+  "tieup": {"1": [1,2], "2": [2,3], "3": [3,4], "4": [1,4]},
+  "otherSections": [],
+  "readDiagnostics": [
+    "WARNING: Missing the required [WIF] section"
+  ],
+  "writeDiagnostics": [
+    "WARNING: No Source Program; the format requires one [WIF]",
+    "WARNING: No Date; the format requires one [WIF]",
+    "INFO: No treadle count; wrote 4 [WEAVING]",
+    "WARNING: Spacing or thickness without Units; the format requires Units [WARP]",
+    "INFO: No thread count; wrote 4, the highest row [WEFT]"
+  ]
+}
