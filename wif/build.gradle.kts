@@ -25,7 +25,7 @@ kotlin {
 
     // `./gradlew :wif:assembleWIFXCFramework` builds a framework Swift apps can link.
     val xcf = XCFramework("WIF")
-    listOf(iosArm64(), iosSimulatorArm64(), macosArm64()).forEach {
+    listOf(iosArm64(), iosSimulatorArm64(), macosArm64(), macosX64()).forEach {
         it.binaries.framework {
             baseName = "WIF"
             xcf.add(this)
