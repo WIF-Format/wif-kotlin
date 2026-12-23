@@ -9,8 +9,8 @@ lets a program read and write its own `[PRIVATE ...]` sections.
 - **Lenient.** Real WIF files are often slightly malformed, so reading and writing never fail
   because of what is in a file. Anything skipped, changed or missing is listed as a diagnostic.
 - **No dependencies** beyond the Kotlin standard library.
-- **Targets:** JVM, Android, iOS (arm64 and simulator), macOS (arm64), and JavaScript. Also
-  ships as an `.xcframework` for Swift.
+- **Targets:** JVM, Android, iOS (arm64 and simulator), macOS (Apple silicon and Intel), and
+  JavaScript. Also ships as an `.xcframework` for Swift.
 - **License:** [Apache 2.0](LICENSE).
 
 ## Reading a file
