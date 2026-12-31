@@ -117,8 +117,34 @@ class WifExtensionTest {
         WifReader(extensions.toList()).read(WifWriter().write(doc).text)
 
     @Test
-    fun unknownPrivateSectionsSurviveARewrite() {
-        val again = reread(WifReader().read(text))
+    fun otherProgramsSectionsAreLeftOut() {
+        val result = WifWriter().write(WifReader(listOf(Yarns)).read(text + "\n[LOOM NOTES]\nColor=red"))
+        val again = WifFile.parse(result.text)
+        assertEquals(listOf("PRIVATE MYAPP YARNS", "PRIVATE MYAPP STYLE"), again.privateSections.map { it.canonicalName })
+        assertNull(again.section("LOOM NOTES"))
+        assertFalse("PIXELOOM" in result.text, "not listed in [CONTENTS] either")
+        assertEquals(
+            listOf("PRIVATE PIXELOOM", "LOOM NOTES"),
+            result.diagnostics.filter { "not written" in it.message }.map { it.section },
+        )
+    }
+
+    @Test
+    fun withoutExtensionsEveryPrivateSectionIsAnotherPrograms() {
+        assertFalse("PRIVATE" in WifWriter().write(WifReader().read(text)).text)
+    }
+
+    @Test
+    fun aSectionThatCouldNotBeReadIsKept() {
+        val doc = WifReader(listOf(Broken)).read(text)
+        assertNull(doc[Broken])
+        val again = WifFile.parse(WifWriter().write(doc.copy(text = WifText(title = "Changed"))).text)
+        assertEquals("plain", again.privateSection("MYAPP", "STYLE")?.string("Style"))
+    }
+
+    @Test
+    fun otherProgramsSectionsCanBeKept() {
+        val again = WifReader().read(WifWriter(keepUnknownSections = true).write(WifReader().read(text)).text)
         assertEquals(
             listOf("PRIVATE MYAPP YARNS", "PRIVATE MYAPP STYLE", "PRIVATE PIXELOOM"),
             again.file.privateSections.map { it.canonicalName },
@@ -127,10 +153,13 @@ class WifExtensionTest {
         assertTrue(again.contents.getValue("PRIVATE PIXELOOM"))
     }
 
+    /** Other readers would take such a line as the start of a new section. */
     @Test
-    fun theyCanBeLeftOut() {
-        val text = WifWriter(keepUnknownSections = false).write(WifReader().read(text)).text
-        assertFalse("PRIVATE" in text)
+    fun aKeptLineThatStartsWithABracketIsNotWritten() {
+        val doc = WifReader().read("[WIF]\nVersion=1.1\n[PRIVATE OTHERAPP NOTES]\n1=first\n[unclosed note\n2=last")
+        val result = WifWriter(keepUnknownSections = true).write(doc)
+        assertTrue("[PRIVATE OTHERAPP NOTES]\r\n1=first\r\n2=last\r\n" in result.text)
+        assertTrue(result.diagnostics.any { "starts with '['" in it.message })
     }
 
     @Test

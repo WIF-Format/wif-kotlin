@@ -40,11 +40,14 @@ public class WifDocument(
     public val liftplan: WifRows<List<Int>> = WifRows.empty(),
     /**
      * The file this document was read from, split into raw sections; empty for a built document. The
-     * writer copies the private and unknown sections in it, so a program's data survives a re-save.
+     * writer keeps the private sections in it that belong to the program's own [WifExtension]s.
      */
     public val file: WifFile = WifFile.EMPTY,
 ) {
     private val extensionValues = LinkedHashMap<WifExtension<*>, Any>()
+
+    /** The [WifExtension.sourceIds], upper-cased, of every extension registered or added with [with]. */
+    internal val ownSourceIds: MutableSet<String> = HashSet()
     internal val diagnosticLog: MutableList<WifDiagnostic> = ArrayList()
 
     /** Problems found while reading, in file order, then those not tied to a line, then extension errors. Empty for a clean file. */
@@ -68,6 +71,7 @@ public class WifDocument(
      */
     public fun <T : Any> with(extension: WifExtension<T>, value: T?): WifDocument {
         val copy = copy()
+        copy.addSourceIds(extension)
         if (value == null) copy.extensionValues.remove(extension) else copy.extensionValues[extension] = value
         return copy
     }
@@ -94,6 +98,7 @@ public class WifDocument(
             warp, weft, threading, tieup, treadling, liftplan, file,
         )
         copy.extensionValues.putAll(extensionValues)
+        copy.ownSourceIds.addAll(ownSourceIds)
         copy.diagnosticLog.addAll(diagnosticLog)
         return copy
     }
@@ -113,8 +118,13 @@ public class WifDocument(
     public fun rgb(index: Int): WifColor? =
         colorTable[index]?.to8Bit(colorPalette?.range ?: WifColorRange.EIGHT_BIT)
 
+    private fun addSourceIds(extension: WifExtension<*>) {
+        extension.sourceIds.mapTo(ownSourceIds) { it.trim().uppercase() }
+    }
+
     internal fun runExtensions(extensions: List<WifExtension<*>>) {
         for (extension in extensions) {
+            addSourceIds(extension)
             try {
                 extension.decode(this)?.let { extensionValues[extension] = it }
             } catch (e: Exception) {

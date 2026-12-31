@@ -89,9 +89,10 @@ The writer applies the guide's rules for writers:
   fills in counts it can work out, such as `Threads`.
 - Text is UTF-8, lines end with CRLF (`WifWriter(lineEnding = "\n")` for LF), rows are in order,
   and numbers are written in full with a period, for example `0.041666666666666664`.
-- Private sections, and sections from other programs, in a file that was read are copied
-  unchanged, so another program's data survives a save. Turn this off with
-  `WifWriter(keepUnknownSections = false)`.
+- It keeps your program's own [private sections](#private-sections) and leaves out other programs',
+  with an INFO note for each. The guide does not ask a program to keep them, and if the draft was
+  changed they might not match it any more. To copy them unchanged, use
+  `WifWriter(keepUnknownSections = true)`.
 
 ### Not supported: symbols
 
@@ -133,7 +134,12 @@ val saved = WifWriter().write(doc.with(MyYarns, yarns.orEmpty() + newYarn))
 - Extensions run after the standard sections, so `decode` can use the decoded document. For
   example, a yarn table can refer to `document.colorTable`.
 - For data that spans several sections, or extra keylines in a standard section, implement
-  `WifExtension<T>` directly and return the sections to write from `encode`.
+  `WifExtension<T>` directly and return the sections to write from `encode`. List your program's
+  `<SourceID>`s in `sourceIds`.
+- **Register your extensions with the reader**, even if you only want to save the file again. The
+  writer keeps every private section with the `<SourceID>` of a registered extension, including ones
+  that no extension reads, such as those from a newer version of your program. Without any
+  extensions, it leaves out every private section.
 - An extension that does not override `encode` only reads. The writer then keeps its section
   exactly as it was read.
 - `WifPrivateSection.of("MYAPP", "YARNS") { section, doc -> ... }` builds an extension from a
@@ -157,7 +163,7 @@ import WIF
 
 let doc = WifReader(extensions: []).read(data: data)   // Foundation Data / NSData
 let title = doc.text?.title
-try WifWriter(lineEnding: "\r\n", keepUnknownSections: true, deriveLiftplan: true)
+try WifWriter(lineEnding: "\r\n", keepUnknownSections: false, deriveLiftplan: true)
     .write(document: doc).data.write(to: url)
 ```
 

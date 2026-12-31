@@ -28,10 +28,17 @@ package org.wifformat
  * extensions as `object`s or keep a single instance.
  *
  * An exception thrown from [decode] or [encode] does not fail the read or write; it becomes an error
- * in the diagnostics. A failed decode leaves the value `null`; a failed encode keeps the sections as
- * they were read.
+ * in the diagnostics. A failed decode leaves the value `null`; a failed encode keeps the program's
+ * private sections (see [sourceIds]) as they were read.
  */
 public interface WifExtension<T : Any> {
+    /**
+     * The `<SourceID>`s of the `[PRIVATE <SourceID> ...]` sections that belong to this extension's program,
+     * in any case. [WifWriter] keeps every private section with one of these ids, even one that no extension
+     * reads, and leaves out other programs'. [WifPrivateSection] fills this in.
+     */
+    public val sourceIds: Set<String> get() = emptySet()
+
     /**
      * Returns this extension's value, or `null` if the file has nothing for it. [document] has every
      * standard section decoded; its [WifDocument.file] gives raw access to every section.
@@ -40,7 +47,7 @@ public interface WifExtension<T : Any> {
 
     /**
      * The sections to write for [value], or `null` if this extension only reads. Then the writer keeps
-     * the sections it read exactly as they were.
+     * the program's private sections (see [sourceIds]) exactly as they were.
      *
      * Each returned section replaces any section of the same name in [WifDocument.file], so returning
      * an empty section removes one. A section with a standard name, such as `WEAVING`, adds its keylines
@@ -60,6 +67,8 @@ public abstract class WifPrivateSection<T : Any>(
     public val sourceId: String,
     public val sectionName: String,
 ) : WifExtension<T> {
+
+    override val sourceIds: Set<String> get() = setOf(sourceId)
 
     /** `PRIVATE <sourceId> <sectionName>`, as it appears between the brackets. */
     public val fullName: String
