@@ -1,5 +1,12 @@
 # wif-kotlin
 
+Two Kotlin Multiplatform libraries for weaving draft files:
+
+- **`wif`** reads and writes WIF 1.1 files (`.wif`). Most of this page is about it.
+- **`wif2`** reads and writes the proposed [WIF 2](#wif-2) files (`.wif2` and `.wifyarn`).
+
+## The `wif` library
+
 A Kotlin Multiplatform library that **reads and writes** WIF weaving draft files (`.wif`), and
 lets a program read and write its own `[PRIVATE ...]` sections.
 
@@ -166,6 +173,35 @@ let title = doc.text?.title
 try WifWriter(lineEnding: "\r\n", keepUnknownSections: false, deriveLiftplan: true)
     .write(document: doc).data.write(to: url)
 ```
+
+## WIF 2
+
+WIF 2 is a **proposal**, not a standard, and may still change. The
+[guide](https://developer.wif-format.org/v2/wif-format_v2_guide.html) explains the format. The `wif2`
+library has one class for each part of it:
+
+```kotlin
+val draft: Draft = Wif2.readDraft(text)
+
+draft.title
+for (entry in draft.warp.threading) when (entry) {
+    is ThreadingEntry.Ends -> entry.shafts            // [1, 2, 3, 4]
+    is ThreadingEntry.Repeat -> entry.times           // the brackets are kept, not written out
+    // ...
+}
+
+val text = Wif2.write(draft.copy(title = "New title"))
+val yarns: YarnCollection = Wif2.readYarnCollection(yarnText)
+```
+
+- A field it does not know is ignored. An entry whose `type` it does not know is an error, because
+  the cloth would come out wrong without it. `Wif2Exception` says what was wrong.
+- It reads and writes the file, and nothing more. It does not check that a draft can be woven, or
+  write out the repeats. The guide's [rules](https://developer.wif-format.org/v2/wif-format_v2_guide.html#the-rules)
+  say how to do that.
+- `draft.withOnlyExtension("my-program")` leaves out other programs' data before saving.
+- It uses [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization), and has the same
+  targets as `wif`. There is no `.xcframework` for it yet.
 
 ## Building
 

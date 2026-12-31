@@ -1,0 +1,71 @@
+{
+  "$schema": "https://wif-format.org/schema/wif2.schema.json",
+  "wif": 2,
+  "title": "Point twill sample",
+  "author": "Sample",
+  "created": "2026-08-30",
+  "source": { "program": "WIF 2 example", "version": "0.2" },
+  "structure": "Point twill",
+  "loom": { "type": "shaft", "shafts": 4, "treadles": 4, "shed": "rising" },
+  "yarns": {
+    "navy": {
+      "letter": "v",
+      "color": "#1E285A",
+      "colorName": "Navy",
+      "size": "20/2",
+      "fiber": "cotton"
+    },
+    "natural": {
+      "letter": "n",
+      "color": "#F2ECDC",
+      "colorName": "Natural",
+      "size": "20/2",
+      "fiber": "cotton"
+    }
+  },
+  "warp": {
+    "sett": 24,
+    "threading": [
+      { "type": "ends", "shafts": [1, 1, 2, 2] },
+      { "type": "repeat", "times": 8, "of": [{ "type": "ends", "shafts": [1, 2, 3, 4, 3, 2] }] },
+      { "type": "ends", "shafts": [3, 3, 4, 4] }
+    ],
+    "colorOrder": [
+      { "type": "threads", "yarns": ["navy"], "count": 4 },
+      {
+        "type": "repeat",
+        "times": 24,
+        "of": [
+          { "type": "threads", "yarns": ["navy"] },
+          { "type": "threads", "yarns": ["natural"] }
+        ]
+      },
+      { "type": "threads", "yarns": ["navy"], "count": 4 }
+    ]
+  },
+  "tieup": [[1, 2], [2, 3], [3, 4], [1, 4]],
+  "weft": {
+    "sett": 24,
+    "pieces": [
+      {
+        "name": "Sample",
+        "sections": [
+          {
+            "picks": [
+              {
+                "type": "repeat",
+                "times": 14,
+                "of": [{ "type": "treadles", "picks": [[1], [2], [3], [4]] }]
+              }
+            ],
+            "colorOrder": [
+              { "type": "threads", "yarns": ["navy"] },
+              { "type": "threads", "yarns": ["natural"] }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "extensions": { "example-program": { "zoom": 2 } }
+}

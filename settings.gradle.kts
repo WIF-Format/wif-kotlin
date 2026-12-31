@@ -32,3 +32,4 @@ plugins {
 }
 
 include(":wif")
+include(":wif2")

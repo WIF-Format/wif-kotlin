@@ -1,0 +1,93 @@
+{
+  "$schema": "https://wif-format.org/schema/wif2.schema.json",
+  "wif": 2,
+  "title": "Block Mat",
+  "author": "Sample",
+  "structure": "Summer and winter",
+  "loom": { "type": "shaft", "shafts": 4, "treadles": 6 },
+  "yarns": {
+    "cream": {
+      "letter": "c",
+      "color": "#F2EAD3",
+      "colorName": "Cream",
+      "size": "16/2",
+      "fiber": "100% cotton"
+    },
+    "blue": {
+      "letter": "b",
+      "color": "#2F5D8C",
+      "colorName": "Blue",
+      "size": "16/2",
+      "fiber": "100% cotton"
+    }
+  },
+  "warp": {
+    "sett": 24,
+    "reeds": [{ "dents": 12, "sley": [2] }],
+    "threading": [
+      { "type": "repeat", "times": 10, "of": [{ "type": "block", "name": "A" }] },
+      {
+        "type": "repeat",
+        "times": 5,
+        "of": [
+          { "type": "repeat", "times": 8, "of": [{ "type": "block", "name": "B" }] },
+          { "type": "repeat", "times": 4, "of": [{ "type": "block", "name": "A" }] }
+        ]
+      },
+      { "type": "repeat", "times": 6, "of": [{ "type": "block", "name": "A" }] }
+    ],
+    "colorOrder": [{ "type": "threads", "yarns": ["cream"] }]
+  },
+  "tieup": [[1, 2], [3, 4], [1, 3], [2, 3], [1, 4], [2, 4]],
+  "blocks": {
+    "threading": {
+      "A": [{ "type": "ends", "shafts": [1, 3, 2, 3] }],
+      "B": [{ "type": "ends", "shafts": [1, 4, 2, 4] }]
+    },
+    "weaving": {
+      "a": [{ "type": "treadles", "picks": [[3], [4], [4], [3]] }],
+      "b": [{ "type": "treadles", "picks": [[5], [6], [6], [5]] }]
+    }
+  },
+  "weft": {
+    "sett": 40,
+    "pieces": [
+      {
+        "name": "Mat",
+        "make": 2,
+        "sections": [
+          {
+            "name": "hem",
+            "picks": [{ "type": "treadles", "picks": [[1], [2]] }],
+            "colorOrder": [{ "type": "threads", "yarns": ["cream"] }],
+            "length": 1.5
+          },
+          {
+            "name": "pattern",
+            "picks": [
+              {
+                "type": "repeat",
+                "times": 9,
+                "of": [
+                  { "type": "repeat", "times": 4, "of": [{ "type": "block", "name": "a" }] },
+                  { "type": "repeat", "times": 4, "of": [{ "type": "block", "name": "b" }] }
+                ]
+              }
+            ],
+            "colorOrder": [{ "type": "threads", "yarns": ["blue", "blue"] }],
+            "tabby": {
+              "picks": [{ "type": "treadles", "picks": [[1], [2]] }],
+              "colorOrder": [{ "type": "threads", "yarns": ["cream"] }]
+            }
+          },
+          {
+            "name": "hem",
+            "picks": [{ "type": "treadles", "picks": [[1], [2]] }],
+            "colorOrder": [{ "type": "threads", "yarns": ["cream"] }],
+            "length": 1.5
+          }
+        ]
+      }
+    ]
+  }
+}

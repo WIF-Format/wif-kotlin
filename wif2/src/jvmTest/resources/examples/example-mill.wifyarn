@@ -1,0 +1,40 @@
+{
+  "$schema": "https://wif-format.org/schema/wif2-yarns.schema.json",
+  "wifYarns": 2,
+  "title": "Example Mill cottons",
+  "publisher": { "name": "Example Mill" },
+  "updated": "2026-12-31",
+  "rights": "A made-up mill, for this example.",
+  "mills": [ { "id": "example-mill", "name": "Example Mill" } ],
+  "colorLists": [
+    {
+      "id": "cotton",
+      "mill": "example-mill",
+      "name": "Everyday Cotton",
+      "colors": [
+        { "id": "100", "name": "Natural", "color": "#EFE6D2", "basis": "from-mill" },
+        { "id": "110", "name": "Navy",    "color": "#1F3A6B", "basis": "from-mill" },
+        { "id": "120", "name": "Gold",    "color": "#D9A62E", "basis": "from-mill" },
+        { "id": "130", "name": "Forest",  "color": "#24523B", "basis": "from-mill" }
+      ],
+      "yarns": [
+        {
+          "id": "8-2", "name": "Everyday Cotton 8/2", "size": "8/2",
+          "count": { "system": "cotton", "size": 8, "plies": 2 },
+          "fiber": "100% cotton", "finish": "unmercerized", "yardsPerPound": 3360,
+          "setts": [
+            { "structure": "plain weave", "endsPerInch": 18, "endsPerInchUpTo": 20 },
+            { "structure": "twill", "endsPerInch": 20, "endsPerInchUpTo": 24 }
+          ],
+          "putUps": [ { "kind": "cone", "grams": 227, "yards": 1680 } ]
+        },
+        {
+          "id": "16-2", "name": "Everyday Cotton 16/2", "size": "16/2",
+          "count": { "system": "cotton", "size": 16, "plies": 2 },
+          "fiber": "100% cotton", "finish": "unmercerized", "yardsPerPound": 6720,
+          "colors": ["100", "110"]
+        }
+      ]
+    }
+  ]
+}

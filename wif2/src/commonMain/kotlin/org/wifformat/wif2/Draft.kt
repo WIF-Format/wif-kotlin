@@ -1,0 +1,281 @@
+package org.wifformat.wif2
+
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.Required
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+
+/**
+ * A WIF 2 draft, as it is in a `.wif2` file. The
+ * [guide](https://developer.wif-format.org/v2/wif-format_v2_guide.html) explains each part.
+ *
+ * Read one with [Wif2.readDraft] and write it with [Wif2.write]. To make one, name the arguments: they are
+ * in the order the file is written in.
+ */
+@Serializable
+@OptIn(ExperimentalSerializationApi::class)
+public data class Draft(
+    @SerialName("\$schema") val schema: String? = null,
+    /** The version of the format. */
+    @Required val wif: Int = Wif2.VERSION,
+    val title: String? = null,
+    val author: String? = null,
+    /** The date the draft was made, as `YYYY-MM-DD`. */
+    val created: String? = null,
+    val source: SourceProgram? = null,
+    val importedFrom: String? = null,
+    val rights: String? = null,
+    val basedOn: String? = null,
+    val structure: String? = null,
+    val notes: String? = null,
+    /** The unit of every length, sett and spacing in the draft. */
+    @EncodeDefault val units: LengthUnit = LengthUnit.INCH,
+    val loom: Loom,
+    /** The yarns, by the id that color orders use, such as `navy`. */
+    val yarns: Map<String, Yarn>,
+    val colorways: List<Colorway> = emptyList(),
+    val warp: Warp,
+    /** For each treadle in turn, the shafts tied to it. */
+    val tieup: List<List<Int>>? = null,
+    val blocks: Blocks? = null,
+    /** The pick-up patterns, by the name that picks use. */
+    val pickups: Map<String, List<PickupEntry>> = emptyMap(),
+    val weft: Weft,
+    /** Programs' own data, by program. A program does not have to keep another program's: see [withOnlyExtension]. */
+    val extensions: JsonObject? = null,
+) {
+    /** A copy that keeps only [program]'s own data in [extensions]. */
+    public fun withOnlyExtension(program: String): Draft =
+        copy(extensions = extensions?.get(program)?.let { JsonObject(mapOf(program to it)) })
+}
+
+@Serializable
+public enum class LengthUnit {
+    @SerialName("inch") INCH,
+    @SerialName("cm") CENTIMETER,
+}
+
+/** The program that wrote a file. */
+@Serializable
+public data class SourceProgram(val program: String? = null, val version: String? = null)
+
+@Serializable
+public sealed interface Loom {
+    /** A loom with shafts, used with a tie-up or a lift plan. */
+    @Serializable
+    @SerialName("shaft")
+    @OptIn(ExperimentalSerializationApi::class)
+    public data class Shaft(val shafts: Int, val treadles: Int? = null, @EncodeDefault val shed: Shed = Shed.RISING) : Loom
+
+    @Serializable
+    @SerialName("rigid-heddle")
+    @OptIn(ExperimentalSerializationApi::class)
+    public data class RigidHeddle(@EncodeDefault val heddles: Int = 1) : Loom
+}
+
+/** Whether the shafts that are tied or lifted rise or sink. */
+@Serializable
+public enum class Shed {
+    @SerialName("rising") RISING,
+    @SerialName("sinking") SINKING,
+}
+
+/** A yarn in one color. */
+@Serializable
+public data class Yarn(
+    /** What stands for the yarn in a chart. */
+    val letter: String? = null,
+    /** The color on screen, as `#rrggbb`. */
+    val color: String? = null,
+    val colorName: String? = null,
+    val colorNumber: String? = null,
+    val maker: String? = null,
+    val line: String? = null,
+    /** The size as a weaver writes it, such as `8/2`. */
+    val size: String? = null,
+    val fiber: String? = null,
+    val wrapsPerInch: PlainDouble? = null,
+    val yardsPerPound: PlainDouble? = null,
+    val metersPerKilogram: PlainDouble? = null,
+    /** Where the yarn is in a [YarnCollection]: the ids of its mill, color list, yarn and color, with `/` between them. */
+    val collectionId: String? = null,
+    val notes: String? = null,
+)
+
+/** The same draft in other colors. [yarns] has only the yarns that change, under the ids they replace. */
+@Serializable
+public data class Colorway(val name: String, val yarns: Map<String, Yarn>)
+
+@Serializable
+public data class Warp(
+    /** Ends per unit. */
+    val sett: PlainDouble? = null,
+    val reeds: List<Reed> = emptyList(),
+    val length: PlainDouble? = null,
+    val takeUp: PlainDouble? = null,
+    val loomWaste: PlainDouble? = null,
+    /** The yarn of the floating selvedge at each side. These ends are not in [threading] or [colorOrder]. */
+    val floatingSelvedge: String? = null,
+    val threading: List<ThreadingEntry>,
+    val colorOrder: List<ColorEntry>,
+)
+
+/** A reed that gives the sett: [sley] is how many ends go in each dent, repeated across. */
+@Serializable
+public data class Reed(val dents: PlainDouble, val sley: List<Int>)
+
+@Serializable
+public sealed interface ThreadingEntry {
+    /** Ends in a row: the shaft of each, or 0 for an end on none. */
+    @Serializable
+    @SerialName("ends")
+    public data class Ends(val shafts: List<Int>) : ThreadingEntry
+
+    /** One end that is on several shafts. */
+    @Serializable
+    @SerialName("multi-shaft-end")
+    public data class MultiShaftEnd(val shafts: List<Int>) : ThreadingEntry
+
+    /** Ends in a row on a rigid heddle: for each end, where it goes in each heddle, back to front. */
+    @Serializable
+    @SerialName("heddle-ends")
+    public data class HeddleEnds(val through: List<List<HeddlePlace>>) : ThreadingEntry
+
+    /** A block from [Blocks.threading]. */
+    @Serializable
+    @SerialName("block")
+    public data class Block(val name: String) : ThreadingEntry
+
+    @Serializable
+    @SerialName("repeat")
+    public data class Repeat(val times: Int, val of: List<ThreadingEntry>, val label: String? = null) : ThreadingEntry
+}
+
+@Serializable
+public enum class HeddlePlace {
+    @SerialName("hole") HOLE,
+    @SerialName("slot") SLOT,
+}
+
+@Serializable
+public sealed interface ColorEntry {
+    /**
+     * [count] threads in a row, each made of [yarns]: usually one, the same one twice if it is used
+     * doubled, or different ones that are held together.
+     */
+    @Serializable
+    @SerialName("threads")
+    public data class Threads(val yarns: List<String>, val count: Int = 1, val spacing: PlainDouble? = null) : ColorEntry
+
+    @Serializable
+    @SerialName("repeat")
+    public data class Repeat(val times: Int, val of: List<ColorEntry>, val label: String? = null) : ColorEntry
+}
+
+@Serializable
+public sealed interface PickEntry {
+    /** Picks in a row: the treadles to press for each. */
+    @Serializable
+    @SerialName("treadles")
+    public data class Treadles(val picks: List<List<Int>>) : PickEntry
+
+    /** Picks in a row: the shafts to lift for each. */
+    @Serializable
+    @SerialName("lift")
+    public data class Lift(val picks: List<List<Int>>) : PickEntry
+
+    /** Picks in a row on a rigid heddle: the position of each heddle, back to front, for each pick. */
+    @Serializable
+    @SerialName("heddles")
+    public data class Heddles(val picks: List<List<HeddlePosition>>, val pickup: String? = null) : PickEntry
+
+    /** A block from [Blocks.weaving]. */
+    @Serializable
+    @SerialName("block")
+    public data class Block(val name: String) : PickEntry
+
+    @Serializable
+    @SerialName("repeat")
+    public data class Repeat(val times: Int, val of: List<PickEntry>, val label: String? = null) : PickEntry
+}
+
+@Serializable
+public enum class HeddlePosition {
+    @SerialName("up") UP,
+    @SerialName("down") DOWN,
+    @SerialName("neutral") NEUTRAL,
+}
+
+@Serializable
+public sealed interface PickupEntry {
+    /** Slot ends in a row: whether each goes over or under the stick. */
+    @Serializable
+    @SerialName("slots")
+    public data class Slots(val stick: List<StickSide>) : PickupEntry
+
+    @Serializable
+    @SerialName("repeat")
+    public data class Repeat(val times: Int, val of: List<PickupEntry>, val label: String? = null) : PickupEntry
+}
+
+@Serializable
+public enum class StickSide {
+    @SerialName("over") OVER,
+    @SerialName("under") UNDER,
+}
+
+/** The blocks of a profile draft, by name. */
+@Serializable
+public data class Blocks(
+    val threading: Map<String, List<ThreadingEntry>> = emptyMap(),
+    val weaving: Map<String, List<PickEntry>> = emptyMap(),
+)
+
+@Serializable
+public data class Weft(
+    /** Picks per unit. */
+    val sett: PlainDouble? = null,
+    /** Everything woven on the warp, in order. */
+    val pieces: List<Piece>,
+)
+
+/** One thing cut from the warp, such as a towel. */
+@Serializable
+public data class Piece(
+    val name: String? = null,
+    /** How many to weave just like this. */
+    val make: Int = 1,
+    /** This piece's own tie-up, if it is not the draft's. */
+    val tieup: List<List<Int>>? = null,
+    /** This piece's own picks per unit, if they are not the weft's. */
+    val sett: PlainDouble? = null,
+    val sections: List<Section>,
+    val finished: FinishedSize? = null,
+    val notes: String? = null,
+)
+
+@Serializable
+public data class FinishedSize(val width: PlainDouble? = null, val length: PlainDouble? = null, val fringe: PlainDouble? = null)
+
+/** A part of a piece, such as a hem or the body. */
+@Serializable
+public data class Section(
+    val name: String? = null,
+    val picks: List<PickEntry>,
+    val colorOrder: List<ColorEntry>,
+    val tabby: Tabby? = null,
+    /** About how long to weave, repeating [picks] and ending with a full repeat. */
+    val length: PlainDouble? = null,
+    val notes: String? = null,
+)
+
+/** "Use tabby": a tabby pick with each pick of the section. The picks here take turns. */
+@Serializable
+public data class Tabby(
+    val picks: List<PickEntry>,
+    val colorOrder: List<ColorEntry>,
+    /** Whether the tabby pick comes before the pattern pick, not after it. */
+    val first: Boolean = false,
+)
