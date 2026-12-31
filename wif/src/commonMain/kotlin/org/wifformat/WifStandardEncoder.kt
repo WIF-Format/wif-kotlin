@@ -37,7 +37,7 @@ internal class WifStandardEncoder(private val options: WifWriter, private val do
         writeStructure()
         for (side in WifSections.SIDES) writeThreadRows(side, threads(side))
         val produced = writeExtensions()
-        if (options.keepUnknownSections) copyUnknownSections(produced)
+        copyOtherSections(produced)
         writeContents()
         return WifWriteResult(render(), diagnostics.list)
     }
@@ -290,10 +290,15 @@ internal class WifStandardEncoder(private val options: WifWriter, private val do
         return produced
     }
 
-    private fun copyUnknownSections(produced: Set<String>) {
+    /** The program's own private sections, and everybody else's if [WifWriter.keepUnknownSections] is on. */
+    private fun copyOtherSections(produced: Set<String>) {
         for (s in doc.file.sections) {
             val name = s.canonicalName
             if (name in WifSections.STANDARD || name in WifSections.OBSOLETE || name in produced || s.isEmpty) continue
+            if (!options.keepUnknownSections && s.sourceId !in doc.ownSourceIds) {
+                diagnostics.info("Another program's section; not written", name)
+                continue
+            }
             val out = section(s.name)
             for (line in s.lines) {
                 // Other readers take any line that starts with '[' as the start of a new section.

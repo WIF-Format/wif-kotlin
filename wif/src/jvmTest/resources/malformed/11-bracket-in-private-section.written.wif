@@ -13,8 +13,6 @@ THREADING=1
 TIEUP=1
 TREADLING=1
 LIFTPLAN=1
-PRIVATE OTHERAPP NOTES=1
-COPIED=1
 
 [WEAVING]
 Shafts=4
@@ -60,10 +58,3 @@ Color=2
 2=2,3
 3=3,4
 4=1,4
-
-[PRIVATE OTHERAPP NOTES]
-1=first
-
-[copied]
-2=after the bracket
-3=last

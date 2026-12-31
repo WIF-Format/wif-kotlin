@@ -16,7 +16,7 @@ class WifRoundTripCorpusTest {
         val problems = ArrayList<String>()
         for (sample in Samples.all) {
             val original = WifReader().read(sample.bytes)
-            val written = WifWriter().write(original)
+            val written = WifWriter(keepUnknownSections = true).write(original)
             val again = WifReader().read(written.bytes)
             val name = sample.name
 
@@ -51,7 +51,9 @@ class WifRoundTripCorpusTest {
             )
             again.diagnostics.filter { it.severity != WifDiagnostic.Severity.INFO }
                 .forEach { problems += "$name: re-read: $it" }
-            check("second write", written.text, WifWriter().write(again).text)
+            check("second write", written.text, WifWriter(keepUnknownSections = true).write(again).text)
+            val withoutPrivate = WifFile.parse(WifWriter().write(original).text)
+            check("private sections by default", emptyList<String>(), withoutPrivate.privateSections.map { it.canonicalName })
         }
         println("WifRoundTripCorpusTest: round-tripped ${Samples.all.size} files")
         problems.forEach(::println)

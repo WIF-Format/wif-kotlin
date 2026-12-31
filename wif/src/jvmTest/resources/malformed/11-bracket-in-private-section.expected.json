@@ -25,6 +25,7 @@
     "INFO: Section is not part of WIF 1.1; ignored [COPIED]"
   ],
   "writeDiagnostics": [
-    "WARNING: Line 41 starts with '[', which other programs read as a new section; not written [COPIED]"
+    "INFO: Another program's section; not written [PRIVATE OTHERAPP NOTES]",
+    "INFO: Another program's section; not written [COPIED]"
   ]
 }
