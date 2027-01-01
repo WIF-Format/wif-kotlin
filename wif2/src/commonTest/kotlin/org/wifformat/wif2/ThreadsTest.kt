@@ -156,25 +156,51 @@ class ThreadsTest {
     }
 
     @Test
-    fun aBlockInsideItselfIsAnErrorAndNotACrash() {
-        val loop = Blocks(threading = mapOf("A" to listOf(ThreadingEntry.Block("B")), "B" to listOf(ThreadingEntry.Block("A"))))
-        val draft = draft(section(twill, a), threading = listOf(ThreadingEntry.Block("A")), blocks = loop)
-        assertEquals(true, errors(draft).any { "inside itself" in it })
+    fun repeatsCanBeTwoDeepButNoDeeper() {
+        fun repeat(vararg of: ThreadingEntry) = ThreadingEntry.Repeat(2, of.toList())
+        val ends = straight.single()
+        val blocks = Blocks(threading = mapOf("A" to listOf(repeat(ends))))
+        fun errors(threading: ThreadingEntry) = errors(draft(section(twill, a), threading = listOf(threading), blocks = blocks))
+        val tooDeep = "A repeat can have another repeat inside it, but no deeper. The repeats in a block count too"
+
+        assertEquals(emptyList(), errors(repeat(repeat(ends))))
+        assertEquals(listOf("warp.threading[0].of[0].of[0]: $tooDeep"), errors(repeat(repeat(repeat(ends)))))
+        // The repeat in block A counts too.
+        assertEquals(emptyList(), errors(repeat(ThreadingEntry.Block("A"))))
+        assertEquals(listOf("warp.threading[0].of[0].of[0]: $tooDeep"), errors(repeat(repeat(ThreadingEntry.Block("A")))))
+    }
+
+    @Test
+    fun aBlockCannotHaveABlockInIt() {
+        val blocks = Blocks(threading = mapOf("A" to listOf(ThreadingEntry.Block("B")), "B" to listOf(ThreadingEntry.Block("A"))))
+        val draft = draft(section(twill, a), threading = listOf(ThreadingEntry.Block("A")), blocks = blocks)
+        assertEquals(
+            listOf("blocks.threading.A[0]: A block cannot have another block in it", "blocks.threading.B[0]: A block cannot have another block in it"),
+            errors(draft),
+        )
         assertFailsWith<Wif2Exception> { draft.warpEnds() }
     }
 
     @Test
+    fun aRepeatOrCountIsAtMost10000() {
+        fun errors(times: Int, count: Int) =
+            errors(draft(section(twill, listOf(ColorEntry.Repeat(times, a), ColorEntry.Threads(listOf("a"), count)))))
+        assertEquals(emptyList(), errors(10_000, 10_000))
+        for (bad in listOf(0, -1, 10_001, Int.MAX_VALUE)) assertEquals(2, errors(bad, bad).size, "$bad")
+    }
+
+    @Test
     fun aHugeDraftIsAnErrorAndNotACrash() {
-        fun huge(threading: List<ThreadingEntry>, blocks: Blocks? = null) =
-            assertFailsWith<Wif2Exception> { draft(section(twill, a), threading = threading, blocks = blocks).warpEnds() }
-        val billion = 1_000_000_000
-        huge(listOf(ThreadingEntry.Repeat(billion, listOf(ThreadingEntry.Repeat(billion, listOf(ThreadingEntry.Repeat(billion, straight)))))))
-        // Each block is the one before it, twice.
-        val doubling = (1..80).associate { "b$it" to List(2) { _ -> ThreadingEntry.Block("b${it - 1}") } } + ("b0" to straight)
-        huge(listOf(ThreadingEntry.Block("b80")), Blocks(threading = doubling))
-        assertFailsWith<Wif2Exception> { draft(section(twill, a, length = 1e300), sett = 10.0).picks() }
-        assertFailsWith<Wif2Exception> { draft(section(twill, listOf(ColorEntry.Threads(listOf("a"), count = Int.MAX_VALUE)))).picks() }
-        assertFailsWith<Wif2Exception> { draft(section(twill, listOf(ColorEntry.Threads(listOf("a"), count = 0)))).picks() }
+        fun ends(outer: Int, inner: Int) =
+            draft(section(twill, a), threading = listOf(ThreadingEntry.Repeat(outer, listOf(ThreadingEntry.Repeat(inner, straight)))))
+        assertEquals(100_000, ends(250, 100).warpEnds().size)
+        assertEquals(listOf("warp: There are more than 100,000 ends or picks"), errors(ends(251, 100)))
+        assertFailsWith<Wif2Exception> { ends(10_000, 10_000).warpEnds() }
+
+        fun picks(vararg lengths: Double) = draft(*lengths.map { section(twill, a, length = it) }.toTypedArray(), sett = 10.0)
+        assertEquals(100_000, picks(5_000.0, 5_000.0).picks().size)
+        assertEquals(listOf("weft.pieces[0]: There are more than 100,000 ends or picks"), errors(picks(5_000.0, 5_001.0)))
+        assertFailsWith<Wif2Exception> { picks(1e300).picks() }
     }
 
     @Test
