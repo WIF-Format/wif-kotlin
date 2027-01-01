@@ -1,6 +1,6 @@
 {
-  "$schema": "https://wif-format.org/schema/wif2-yarns.schema.json",
-  "wifYarns": 2,
+  "$schema": "https://wif-format.org/schema/yarns/v1/wifyarn.schema.json",
+  "wifYarns": 1,
   "title": "Example Mill cottons",
   "publisher": { "name": "Example Mill" },
   "updated": "2026-12-31",

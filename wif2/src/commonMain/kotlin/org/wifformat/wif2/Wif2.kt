@@ -9,7 +9,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 
 /**
- * Reads and writes WIF 2 files: drafts (`.wif2`) and yarn collections (`.wifyarn`). Both are UTF-8 JSON.
+ * Reads and writes WIF 2 drafts (`.wif2` files). They are UTF-8 JSON.
  *
  * WIF 2 is a proposal, and may still change.
  */
@@ -17,7 +17,6 @@ public object Wif2 {
     public const val VERSION: Int = 2
 
     public const val DRAFT_SCHEMA: String = "https://wif-format.org/schema/wif2.schema.json"
-    public const val YARNS_SCHEMA: String = "https://wif-format.org/schema/wif2-yarns.schema.json"
 
     /** Ignores fields it does not know, as the guide asks, but not a `type` it does not know. */
     private val json = Json {
@@ -38,18 +37,9 @@ public object Wif2 {
     @Throws(Wif2Exception::class)
     public fun readDraft(text: String): Draft = read(text, "wif", "a WIF 2 draft", Draft.serializer())
 
-    /** Reads a yarn collection. @throws Wif2Exception if [text] is not one. */
-    @Throws(Wif2Exception::class)
-    public fun readYarnCollection(text: String): YarnCollection =
-        read(text, "wifYarns", "a WIF 2 yarn collection", YarnCollection.serializer())
-
     /** The text of a `.wif2` file. */
     public fun write(draft: Draft): String =
         json.encodeToString(Draft.serializer(), draft.copy(schema = draft.schema ?: DRAFT_SCHEMA))
-
-    /** The text of a `.wifyarn` file. */
-    public fun write(collection: YarnCollection): String =
-        json.encodeToString(YarnCollection.serializer(), collection.copy(schema = collection.schema ?: YARNS_SCHEMA))
 
     private fun <T> read(text: String, versionField: String, what: String, serializer: DeserializationStrategy<T>): T {
         checkDepth(text, what)

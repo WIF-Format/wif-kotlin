@@ -15,10 +15,8 @@ class ExamplesTest {
     @Test
     fun nothingIsLostOrChanged() {
         val drafts = files.filter { it.extension == "wif2" }
-        val collections = files.filter { it.extension == "wifyarn" }
-        assertEquals(6 to 1, drafts.size to collections.size)
+        assertEquals(6, drafts.size)
         for (file in drafts) same(file, Wif2.write(Wif2.readDraft(file.readText())))
-        for (file in collections) same(file, Wif2.write(Wif2.readYarnCollection(file.readText())))
     }
 
     private fun same(file: File, written: String) {
@@ -26,7 +24,7 @@ class ExamplesTest {
         var text = file.readText().replace(", \"count\": 1 }", " }")
         if ("\"shed\"" !in text) text = text.replace("\"type\": \"shaft\"", "\"type\": \"shaft\", \"shed\": \"rising\"")
         val original = Json.parseToJsonElement(text) as JsonObject
-        val always = if (file.extension == "wif2") mapOf("units" to JsonPrimitive("inch"), "weaveType" to JsonPrimitive("balanced")) else emptyMap()
+        val always = mapOf("units" to JsonPrimitive("inch"), "weaveType" to JsonPrimitive("balanced"))
         assertEquals(JsonObject(always + original).sameNumbers(), Json.parseToJsonElement(written).sameNumbers(), file.name)
     }
 }

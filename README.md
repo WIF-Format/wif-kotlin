@@ -1,9 +1,10 @@
 # wif-kotlin
 
-Two Kotlin Multiplatform libraries for weaving draft files:
+Three Kotlin Multiplatform libraries for weaving files:
 
 - **`wif`** reads and writes WIF 1.1 files (`.wif`). Most of this page is about it.
-- **`wif2`** reads and writes the proposed [WIF 2](#wif-2) files (`.wif2` and `.wifyarn`).
+- **`wif2`** reads and writes the proposed [WIF 2](#wif-2) drafts (`.wif2`).
+- **`wifyarn`** reads and writes the proposed [yarn collections](#yarn-collections) (`.wifyarn`).
 
 ## The `wif` library
 
@@ -191,7 +192,6 @@ for (entry in draft.warp.threading) when (entry) {
 }
 
 val text = Wif2.write(draft.copy(title = "New title"))
-val yarns: YarnCollection = Wif2.readYarnCollection(yarnText)
 ```
 
 - A field it does not know is ignored. An entry whose `type` it does not know is an error, because
@@ -202,6 +202,23 @@ val yarns: YarnCollection = Wif2.readYarnCollection(yarnText)
 - `draft.withOnlyExtension("my-program")` leaves out other programs' data before saving.
 - It uses [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization), and has the same
   targets as `wif`. There is no `.xcframework` for it yet.
+
+## Yarn collections
+
+A yarn collection is a file that a mill or shop can share, with its yarns and their colors. It is a
+**proposal** too, separate from WIF 2, and has its own
+[guide](https://developer.wif-format.org/yarns/v1/wifyarn_v1_guide.html). The `wifyarn` library does not
+need the other two:
+
+```kotlin
+val collection: YarnCollection = WifYarn.read(text)
+
+for (list in collection.colorLists) for (yarn in list.yarns) println(yarn.name)
+
+val text = WifYarn.write(collection)
+```
+
+It ignores a field it does not know. It does not check that every mill and color id is listed.
 
 ## Building
 
