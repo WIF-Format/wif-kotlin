@@ -1,4 +1,4 @@
-package org.wifformat.wif2
+package org.wifformat.wifyarn
 
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
@@ -7,13 +7,13 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * The yarns that a mill makes or a shop sells, as they are in a `.wifyarn` file. Read one with
- * [Wif2.readYarnCollection] and write it with [Wif2.write].
+ * [WifYarn.read] and write it with [WifYarn.write].
  */
 @Serializable
 public data class YarnCollection(
     @SerialName("\$schema") val schema: String? = null,
     /** The version of the format. */
-    @Required val wifYarns: Int = Wif2.VERSION,
+    @Required val wifYarns: Int = WifYarn.VERSION,
     val title: String? = null,
     val publisher: Publisher? = null,
     /** The date of this edition, as `YYYY-MM-DD`. */
@@ -25,6 +25,10 @@ public data class YarnCollection(
     val colorLists: List<ColorList>,
     val extensions: JsonObject? = null,
 )
+
+/** The program that wrote a file. */
+@Serializable
+public data class SourceProgram(val program: String? = null, val version: String? = null)
 
 @Serializable
 public data class Publisher(val name: String? = null, val website: String? = null)

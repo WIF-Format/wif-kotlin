@@ -1,0 +1,64 @@
+package org.wifformat.wifyarn
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class WifYarnTest {
+    private val collection = YarnCollection(
+        title = "Cottons",
+        mills = listOf(Mill("m", "Mill")),
+        colorLists = listOf(
+            ColorList(
+                id = "c",
+                mill = "m",
+                colors = listOf(YarnColor("1", color = "#000000", basis = ColorBasis.FROM_PHOTO)),
+                yarns = listOf(CollectionYarn("y", "Yarn", count = YarnCount(CountSystem.COTTON, 8.0, 2))),
+            ),
+        ),
+    )
+    private val text = WifYarn.write(collection)
+
+    private fun message(text: String) = assertFailsWith<WifYarnException> { WifYarn.read(text) }.message!!
+
+    @Test
+    fun readsWhatItWrote() {
+        assertEquals(collection.copy(schema = WifYarn.SCHEMA), WifYarn.read(text))
+        assertEquals(text, WifYarn.write(WifYarn.read(text)))
+    }
+
+    @Test
+    fun writesTheVersionAndTheFieldsInOrder() {
+        val root = Json.parseToJsonElement(text) as JsonObject
+        assertEquals(listOf("\$schema", "wifYarns", "title", "mills", "colorLists"), root.keys.toList())
+        assertEquals(JsonPrimitive(1), root["wifYarns"])
+    }
+
+    @Test
+    fun ignoresAFieldItDoesNotKnowAndAByteOrderMark() {
+        val changed = "\uFEFF" + text.replaceFirst("\"title\":", "\"sparkles\": [1, { \"a\": 2 }], \"title\":")
+        assertEquals(WifYarn.read(text), WifYarn.read(changed))
+    }
+
+    @Test
+    fun saysWhenItIsNotAYarnCollection() {
+        assertTrue("\"wifYarns\"" in message("{ \"wif\": 2 }"))
+        assertTrue("2" in message(text.replace("\"wifYarns\": 1", "\"wifYarns\": 2")))
+        for (bad in listOf("", "[]", "null", "{ \"wifYarns\": 1 }", text.dropLast(5))) message(bad)
+        assertTrue("too many brackets" in message("{ \"wifYarns\": 1, \"x\": " + "[".repeat(100_000)))
+    }
+}
+
+/** Makes `20` and `20.0` the same, as they are in JSON. */
+internal fun JsonElement.sameNumbers(): JsonElement = when (this) {
+    is JsonObject -> JsonObject(mapValues { it.value.sameNumbers() })
+    is JsonArray -> JsonArray(map { it.sameNumbers() })
+    is JsonPrimitive -> if (isString) this else doubleOrNull?.let(::JsonPrimitive) ?: this
+}

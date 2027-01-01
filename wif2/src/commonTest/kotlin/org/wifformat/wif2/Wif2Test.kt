@@ -95,7 +95,6 @@ class Wif2Test {
         assertTrue("\"wif\"" in message("{}"))
         assertTrue("3" in message(text.replace("\"wif\": 2", "\"wif\": 3")))
         for (bad in listOf("", "[]", "null", "[WIF]\r\nVersion=1.1", "{ \"wif\": 2 }", text.dropLast(5), text.replace("[1, 3], []", "[1, \"x\"]"))) message(bad)
-        assertFailsWith<Wif2Exception> { Wif2.readYarnCollection(text) }
     }
 
     @Test
@@ -115,19 +114,6 @@ class Wif2Test {
         val draft = Wif2.readDraft(text)
         assertEquals(setOf("mine"), draft.withOnlyExtension("mine").extensions?.keys)
         assertNull(draft.withOnlyExtension("nobody").extensions)
-    }
-
-    @Test
-    fun readsAndWritesAYarnCollection() {
-        val collection = YarnCollection(
-            mills = listOf(Mill("m", "Mill")),
-            colorLists = listOf(ColorList("c", "m", colors = listOf(YarnColor("1", color = "#000000", basis = ColorBasis.FROM_PHOTO)), yarns = listOf(CollectionYarn("y", "Yarn", count = YarnCount(CountSystem.COTTON, 8.0, 2))))),
-        )
-        val written = Wif2.write(collection)
-        assertEquals(collection.copy(schema = Wif2.YARNS_SCHEMA), Wif2.readYarnCollection(written))
-        val root = Json.parseToJsonElement(written) as JsonObject
-        assertEquals(JsonPrimitive(2), root["wifYarns"])
-        assertEquals(1, (root["mills"] as JsonArray).size)
     }
 }
 
