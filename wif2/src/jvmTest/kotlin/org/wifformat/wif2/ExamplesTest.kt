@@ -27,6 +27,6 @@ class ExamplesTest {
         if ("\"shed\"" !in text) text = text.replace("\"type\": \"shaft\"", "\"type\": \"shaft\", \"shed\": \"rising\"")
         val original = Json.parseToJsonElement(text) as JsonObject
         val units = if (file.extension == "wif2") mapOf("units" to JsonPrimitive("inch")) else emptyMap()
-        assertEquals(JsonObject(units + original), Json.parseToJsonElement(written), file.name)
+        assertEquals(JsonObject(units + original).sameNumbers(), Json.parseToJsonElement(written).sameNumbers(), file.name)
     }
 }

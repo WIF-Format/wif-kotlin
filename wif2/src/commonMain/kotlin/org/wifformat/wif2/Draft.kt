@@ -96,10 +96,13 @@ public data class Yarn(
     /** The size as a weaver writes it, such as `8/2`. */
     val size: String? = null,
     val fiber: String? = null,
-    val wrapsPerInch: PlainDouble? = null,
-    val yardsPerPound: PlainDouble? = null,
-    val metersPerKilogram: PlainDouble? = null,
-    /** Where the yarn is in a [YarnCollection]: the ids of its mill, color list, yarn and color, with `/` between them. */
+    val wrapsPerInch: Double? = null,
+    val yardsPerPound: Double? = null,
+    val metersPerKilogram: Double? = null,
+    /**
+     * An id that an app can use to find the yarn in its own database, its private extension, or a yarn
+     * collection. There is no rule for how it is made.
+     */
     val collectionId: String? = null,
     val notes: String? = null,
 )
@@ -111,11 +114,11 @@ public data class Colorway(val name: String, val yarns: Map<String, Yarn>)
 @Serializable
 public data class Warp(
     /** Ends per unit. */
-    val sett: PlainDouble? = null,
+    val sett: Double? = null,
     val reeds: List<Reed> = emptyList(),
-    val length: PlainDouble? = null,
-    val takeUp: PlainDouble? = null,
-    val loomWaste: PlainDouble? = null,
+    val length: Double? = null,
+    val takeUp: Double? = null,
+    val loomWaste: Double? = null,
     /** The yarn of the floating selvedge at each side. These ends are not in [threading] or [colorOrder]. */
     val floatingSelvedge: String? = null,
     val threading: List<ThreadingEntry>,
@@ -124,7 +127,7 @@ public data class Warp(
 
 /** A reed that gives the sett: [sley] is how many ends go in each dent, repeated across. */
 @Serializable
-public data class Reed(val dents: PlainDouble, val sley: List<Int>)
+public data class Reed(val dents: Double, val sley: List<Int>)
 
 @Serializable
 public sealed interface ThreadingEntry {
@@ -167,7 +170,7 @@ public sealed interface ColorEntry {
      */
     @Serializable
     @SerialName("threads")
-    public data class Threads(val yarns: List<String>, val count: Int = 1, val spacing: PlainDouble? = null) : ColorEntry
+    public data class Threads(val yarns: List<String>, val count: Int = 1, val spacing: Double? = null) : ColorEntry
 
     @Serializable
     @SerialName("repeat")
@@ -236,7 +239,7 @@ public data class Blocks(
 @Serializable
 public data class Weft(
     /** Picks per unit. */
-    val sett: PlainDouble? = null,
+    val sett: Double? = null,
     /** Everything woven on the warp, in order. */
     val pieces: List<Piece>,
 )
@@ -250,14 +253,14 @@ public data class Piece(
     /** This piece's own tie-up, if it is not the draft's. */
     val tieup: List<List<Int>>? = null,
     /** This piece's own picks per unit, if they are not the weft's. */
-    val sett: PlainDouble? = null,
+    val sett: Double? = null,
     val sections: List<Section>,
     val finished: FinishedSize? = null,
     val notes: String? = null,
 )
 
 @Serializable
-public data class FinishedSize(val width: PlainDouble? = null, val length: PlainDouble? = null, val fringe: PlainDouble? = null)
+public data class FinishedSize(val width: Double? = null, val length: Double? = null, val fringe: Double? = null)
 
 /** A part of a piece, such as a hem or the body. */
 @Serializable
@@ -267,7 +270,7 @@ public data class Section(
     val colorOrder: List<ColorEntry>,
     val tabby: Tabby? = null,
     /** About how long to weave, repeating [picks] and ending with a full repeat. */
-    val length: PlainDouble? = null,
+    val length: Double? = null,
     val notes: String? = null,
 )
 

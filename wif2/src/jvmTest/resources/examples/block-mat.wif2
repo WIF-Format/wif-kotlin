@@ -45,8 +45,8 @@
       "B": [{ "type": "ends", "shafts": [1, 4, 2, 4] }]
     },
     "weaving": {
-      "a": [{ "type": "treadles", "picks": [[3], [4], [4], [3]] }],
-      "b": [{ "type": "treadles", "picks": [[5], [6], [6], [5]] }]
+      "A": [{ "type": "treadles", "picks": [[3], [4], [4], [3]] }],
+      "B": [{ "type": "treadles", "picks": [[5], [6], [6], [5]] }]
     }
   },
   "weft": {
@@ -69,8 +69,8 @@
                 "type": "repeat",
                 "times": 9,
                 "of": [
-                  { "type": "repeat", "times": 4, "of": [{ "type": "block", "name": "a" }] },
-                  { "type": "repeat", "times": 4, "of": [{ "type": "block", "name": "b" }] }
+                  { "type": "repeat", "times": 4, "of": [{ "type": "block", "name": "A" }] },
+                  { "type": "repeat", "times": 4, "of": [{ "type": "block", "name": "B" }] }
                 ]
               }
             ],

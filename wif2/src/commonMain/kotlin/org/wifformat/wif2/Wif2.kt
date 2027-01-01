@@ -1,22 +1,12 @@
 package org.wifformat.wif2
 
 import kotlinx.serialization.DeserializationStrategy
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlin.math.abs
 
 /**
  * Reads and writes WIF 2 files: drafts (`.wif2`) and yarn collections (`.wifyarn`). Both are UTF-8 JSON.
@@ -33,6 +23,7 @@ public object Wif2 {
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
+        prettyPrint = true
     }
 
     /**
@@ -54,11 +45,11 @@ public object Wif2 {
 
     /** The text of a `.wif2` file. */
     public fun write(draft: Draft): String =
-        layOut(json.encodeToJsonElement(Draft.serializer(), draft.copy(schema = draft.schema ?: DRAFT_SCHEMA)))
+        json.encodeToString(Draft.serializer(), draft.copy(schema = draft.schema ?: DRAFT_SCHEMA))
 
     /** The text of a `.wifyarn` file. */
     public fun write(collection: YarnCollection): String =
-        layOut(json.encodeToJsonElement(YarnCollection.serializer(), collection.copy(schema = collection.schema ?: YARNS_SCHEMA)))
+        json.encodeToString(YarnCollection.serializer(), collection.copy(schema = collection.schema ?: YARNS_SCHEMA))
 
     private fun <T> read(text: String, versionField: String, what: String, serializer: DeserializationStrategy<T>): T {
         checkDepth(text, what)
@@ -93,51 +84,8 @@ public object Wif2 {
         }
     }
 
-    /** JSON with two-space indents, and each list or object on one line if it fits. */
-    private fun layOut(root: JsonElement): String = StringBuilder().apply { append(root, 0, 0); append('\n') }.toString()
-
-    private fun StringBuilder.append(element: JsonElement, indent: Int, used: Int) {
-        val items: List<Pair<String?, JsonElement>> = when (element) {
-            is JsonObject -> element.map { (key, value) -> key to value }
-            is JsonArray -> element.map { null to it }
-            is JsonPrimitive -> emptyList()
-        }
-        val oneLine = oneLine(element)
-        if (items.isEmpty() || indent > 0 && indent + used + oneLine.length <= LINE_WIDTH) {
-            append(oneLine)
-            return
-        }
-        append(if (element is JsonObject) "{\n" else "[\n")
-        items.forEachIndexed { i, (key, value) ->
-            val name = key?.let { "${JsonPrimitive(it)}: " }.orEmpty()
-            append(" ".repeat(indent + 2)).append(name)
-            append(value, indent + 2, name.length)
-            append(if (i < items.lastIndex) ",\n" else "\n")
-        }
-        append(" ".repeat(indent)).append(if (element is JsonObject) '}' else ']')
-    }
-
-    private fun oneLine(element: JsonElement): String = when (element) {
-        is JsonObject -> if (element.isEmpty()) "{}" else
-            element.entries.joinToString(", ", "{ ", " }") { (key, value) -> "${JsonPrimitive(key)}: ${oneLine(value)}" }
-        is JsonArray -> element.joinToString(", ", "[", "]") { oneLine(it) }
-        is JsonPrimitive -> element.toString()
-    }
-
-    private const val LINE_WIDTH = 100
     private const val MOST_DEPTH = 200
 }
 
 /** A file could not be read. */
 public class Wif2Exception internal constructor(message: String, cause: Throwable? = null) : Exception(message, cause)
-
-/** A number written without a needless decimal point: `20`, not `20.0`. */
-public typealias PlainDouble = @Serializable(with = PlainDoubleSerializer::class) Double
-
-public object PlainDoubleSerializer : KSerializer<Double> {
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("org.wifformat.wif2.PlainDouble", PrimitiveKind.DOUBLE)
-    override fun deserialize(decoder: Decoder): Double = decoder.decodeDouble()
-    override fun serialize(encoder: Encoder, value: Double) {
-        if (abs(value) < 1e15 && value == value.toLong().toDouble()) encoder.encodeLong(value.toLong()) else encoder.encodeDouble(value)
-    }
-}

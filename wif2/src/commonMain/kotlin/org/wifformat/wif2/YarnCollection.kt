@@ -80,9 +80,9 @@ public data class CollectionYarn(
     val fiber: String? = null,
     val finish: String? = null,
     val knittingWeight: String? = null,
-    val wrapsPerInch: PlainDouble? = null,
-    val yardsPerPound: PlainDouble? = null,
-    val metersPerKilogram: PlainDouble? = null,
+    val wrapsPerInch: Double? = null,
+    val yardsPerPound: Double? = null,
+    val metersPerKilogram: Double? = null,
     /** The ids of the colors it comes in, or `null` for every color in the list. */
     val colors: List<String>? = null,
     /** The ids of colors it no longer comes in. */
@@ -98,7 +98,7 @@ public data class CollectionYarn(
 
 /** What a size means: 8/2 cotton is [size] 8 and [plies] 2 in the cotton count. */
 @Serializable
-public data class YarnCount(val system: CountSystem, val size: PlainDouble, val plies: Int = 1)
+public data class YarnCount(val system: CountSystem, val size: Double, val plies: Int = 1)
 
 @Serializable
 public enum class CountSystem {
@@ -114,8 +114,8 @@ public data class ScreenColor(val color: String, val basis: ColorBasis? = null)
 
 @Serializable
 public data class SuggestedSett(
-    val endsPerInch: PlainDouble,
-    val endsPerInchUpTo: PlainDouble? = null,
+    val endsPerInch: Double,
+    val endsPerInchUpTo: Double? = null,
     val structure: String? = null,
 )
 
@@ -123,7 +123,7 @@ public data class SuggestedSett(
 @Serializable
 public data class PutUp(
     val kind: String,
-    val grams: PlainDouble? = null,
-    val yards: PlainDouble? = null,
-    val meters: PlainDouble? = null,
+    val grams: Double? = null,
+    val yards: Double? = null,
+    val meters: Double? = null,
 )

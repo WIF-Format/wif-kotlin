@@ -2,12 +2,13 @@ package org.wifformat.wif2
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -57,21 +58,15 @@ class Wif2Test {
         val draft = Wif2.readDraft(text)
         val written = Wif2.write(draft)
         val expected = JsonObject((Json.parseToJsonElement(text) as JsonObject) + ("\$schema" to JsonPrimitive(Wif2.DRAFT_SCHEMA)) + ("units" to JsonPrimitive("inch")))
-        assertEquals(expected, Json.parseToJsonElement(written))
+        assertEquals(expected.sameNumbers(), Json.parseToJsonElement(written).sameNumbers())
         assertEquals(draft.copy(schema = Wif2.DRAFT_SCHEMA), Wif2.readDraft(written))
         assertEquals(written, Wif2.write(Wif2.readDraft(written)))
     }
 
     @Test
-    fun writesNumbersPlainlyAndShortListsOnOneLine() {
-        val written = Wif2.write(Wif2.readDraft(text))
-        assertTrue("{\n    \"sett\": 20," in written, written)
-        assertTrue("\"wrapsPerInch\": 20.5" in written, written)
-        assertTrue(written.startsWith("{\n  \"\$schema\": \"${Wif2.DRAFT_SCHEMA}\",\n  \"wif\": 2,\n  \"title\": "), written)
-        assertTrue("{ \"type\": \"multi-shaft-end\", \"shafts\": [1, 3] }\n" in written, written)
-        assertTrue(written.lines().all { it.length <= 101 }, written)
-        assertTrue(written.endsWith("}\n"))
-        assertFalse("null" in written)
+    fun writesTheFieldsInTheOrderOfTheGuide() {
+        val root = Json.parseToJsonElement(Wif2.write(Wif2.readDraft(text))) as JsonObject
+        assertEquals(listOf("\$schema", "wif", "title", "units", "loom", "yarns", "warp", "weft", "extensions"), root.keys.toList())
     }
 
     @Test
@@ -124,4 +119,11 @@ class Wif2Test {
         assertEquals(JsonPrimitive(2), root["wifYarns"])
         assertEquals(1, (root["mills"] as JsonArray).size)
     }
+}
+
+/** Makes `20` and `20.0` the same, as they are in JSON. */
+internal fun JsonElement.sameNumbers(): JsonElement = when (this) {
+    is JsonObject -> JsonObject(mapValues { it.value.sameNumbers() })
+    is JsonArray -> JsonArray(map { it.sameNumbers() })
+    is JsonPrimitive -> if (isString) this else doubleOrNull?.let(::JsonPrimitive) ?: this
 }
