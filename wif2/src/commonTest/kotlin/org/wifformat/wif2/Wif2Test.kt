@@ -70,6 +70,16 @@ class Wif2Test {
     }
 
     @Test
+    fun readsAndWritesTheWeaveType() {
+        assertEquals(WeaveType.BALANCED, Wif2.readDraft(text).weaveType)
+        for ((name, type) in listOf("balanced", "warp-faced", "weft-faced", "double-weave", "double-width").zip(WeaveType.entries)) {
+            val draft = Wif2.readDraft(text.replaceFirst("\"wif\": 2,", "\"wif\": 2, \"weaveType\": \"$name\","))
+            assertEquals(type, draft.weaveType)
+            assertEquals(type, Wif2.readDraft(Wif2.write(draft)).weaveType)
+        }
+    }
+
+    @Test
     fun ignoresAFieldItDoesNotKnow() {
         assertEquals(Wif2.readDraft(text), Wif2.readDraft(text.replaceFirst("\"wif\": 2,", "\"wif\": 2, \"sparkles\": [1, { \"type\": \"x\" }],")))
     }
