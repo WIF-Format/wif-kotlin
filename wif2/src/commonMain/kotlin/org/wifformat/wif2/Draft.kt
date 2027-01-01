@@ -29,7 +29,7 @@ public data class Draft(
     val rights: String? = null,
     val basedOn: String? = null,
     val structure: String? = null,
-    val weaveType: WeaveType = WeaveType.BALANCED,
+    @EncodeDefault val weaveType: WeaveType = WeaveType.BALANCED,
     val notes: String? = null,
     /** The unit of every length, sett and spacing in the draft. */
     @EncodeDefault val units: LengthUnit = LengthUnit.INCH,

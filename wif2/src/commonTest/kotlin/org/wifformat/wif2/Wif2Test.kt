@@ -57,7 +57,7 @@ class Wif2Test {
     fun writesWhatItRead() {
         val draft = Wif2.readDraft(text)
         val written = Wif2.write(draft)
-        val expected = JsonObject((Json.parseToJsonElement(text) as JsonObject) + ("\$schema" to JsonPrimitive(Wif2.DRAFT_SCHEMA)) + ("units" to JsonPrimitive("inch")))
+        val expected = JsonObject((Json.parseToJsonElement(text) as JsonObject) + ("\$schema" to JsonPrimitive(Wif2.DRAFT_SCHEMA)) + ("units" to JsonPrimitive("inch")) + ("weaveType" to JsonPrimitive("balanced")))
         assertEquals(expected.sameNumbers(), Json.parseToJsonElement(written).sameNumbers())
         assertEquals(draft.copy(schema = Wif2.DRAFT_SCHEMA), Wif2.readDraft(written))
         assertEquals(written, Wif2.write(Wif2.readDraft(written)))
@@ -66,7 +66,7 @@ class Wif2Test {
     @Test
     fun writesTheFieldsInTheOrderOfTheGuide() {
         val root = Json.parseToJsonElement(Wif2.write(Wif2.readDraft(text))) as JsonObject
-        assertEquals(listOf("\$schema", "wif", "title", "units", "loom", "yarns", "warp", "weft", "extensions"), root.keys.toList())
+        assertEquals(listOf("\$schema", "wif", "title", "weaveType", "units", "loom", "yarns", "warp", "weft", "extensions"), root.keys.toList())
     }
 
     @Test
