@@ -22,11 +22,11 @@ class ExamplesTest {
     }
 
     private fun same(file: File, written: String) {
-        // The writer leaves out a count of 1. It always says what the units and the shed are.
+        // The writer leaves out a count of 1. It always says what the units, the shed and the weave type are.
         var text = file.readText().replace(", \"count\": 1 }", " }")
         if ("\"shed\"" !in text) text = text.replace("\"type\": \"shaft\"", "\"type\": \"shaft\", \"shed\": \"rising\"")
         val original = Json.parseToJsonElement(text) as JsonObject
-        val units = if (file.extension == "wif2") mapOf("units" to JsonPrimitive("inch")) else emptyMap()
-        assertEquals(JsonObject(units + original).sameNumbers(), Json.parseToJsonElement(written).sameNumbers(), file.name)
+        val always = if (file.extension == "wif2") mapOf("units" to JsonPrimitive("inch"), "weaveType" to JsonPrimitive("balanced")) else emptyMap()
+        assertEquals(JsonObject(always + original).sameNumbers(), Json.parseToJsonElement(written).sameNumbers(), file.name)
     }
 }

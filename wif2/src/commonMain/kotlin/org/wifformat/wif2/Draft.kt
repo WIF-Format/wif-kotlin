@@ -29,6 +29,7 @@ public data class Draft(
     val rights: String? = null,
     val basedOn: String? = null,
     val structure: String? = null,
+    @EncodeDefault val weaveType: WeaveType = WeaveType.BALANCED,
     val notes: String? = null,
     /** The unit of every length, sett and spacing in the draft. */
     @EncodeDefault val units: LengthUnit = LengthUnit.INCH,
@@ -49,6 +50,21 @@ public data class Draft(
     /** A copy that keeps only [program]'s own data in [extensions]. */
     public fun withOnlyExtension(program: String): Draft =
         copy(extensions = extensions?.get(program)?.let { JsonObject(mapOf(program to it)) })
+}
+
+/** How the cloth looks: which threads show when a program draws it. It does not change how the draft is woven. */
+@Serializable
+public enum class WeaveType {
+    /** Both the warp and the weft show. */
+    @SerialName("balanced") BALANCED,
+    /** The ends are packed so closely that they hide the weft. */
+    @SerialName("warp-faced") WARP_FACED,
+    /** The picks are packed so closely that they hide the warp. */
+    @SerialName("weft-faced") WEFT_FACED,
+    /** Two layers of cloth, of which the top one shows. The ends and picks of the two take turns. */
+    @SerialName("double-weave") DOUBLE_WEAVE,
+    /** Double weave with the layers joined along one edge, so that it opens out to twice the width of the loom. */
+    @SerialName("double-width") DOUBLE_WIDTH,
 }
 
 @Serializable
