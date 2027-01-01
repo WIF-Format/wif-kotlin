@@ -1,0 +1,79 @@
+{
+  "$schema": "https://wif-format.org/schema/wif2.schema.json",
+  "wif": 2,
+  "title": "Rigid heddle plaid",
+  "created": "2026-08-30",
+  "source": { "program": "WIF 2 example", "version": "0.2" },
+  "structure": "Plain weave",
+  "notes": "The plaid comes entirely from the two color orders.",
+  "loom": { "type": "rigid-heddle", "heddles": 1 },
+  "yarns": {
+    "red": {
+      "letter": "r",
+      "color": "#A80000",
+      "colorName": "Barn red",
+      "size": "8/2",
+      "fiber": "cotton"
+    },
+    "black": {
+      "letter": "b",
+      "color": "#050505",
+      "colorName": "Black",
+      "size": "8/2",
+      "fiber": "cotton"
+    },
+    "yellow": {
+      "letter": "y",
+      "color": "#E7E055",
+      "colorName": "Gold",
+      "size": "8/2",
+      "fiber": "cotton"
+    },
+    "green": {
+      "letter": "g",
+      "color": "#005F00",
+      "colorName": "Forest",
+      "size": "8/2",
+      "fiber": "cotton"
+    }
+  },
+  "warp": {
+    "sett": 12,
+    "threading": [{ "type": "heddle-ends", "through": [["hole"], ["slot"]] }],
+    "colorOrder": [
+      {
+        "type": "repeat",
+        "times": 3,
+        "of": [
+          { "type": "threads", "yarns": ["red"], "count": 8 },
+          { "type": "threads", "yarns": ["black"], "count": 2 },
+          { "type": "threads", "yarns": ["yellow"], "count": 4 }
+        ]
+      }
+    ]
+  },
+  "weft": {
+    "sett": 12,
+    "pieces": [
+      {
+        "name": "Sample",
+        "sections": [
+          {
+            "picks": [{ "type": "heddles", "picks": [["up"], ["down"]] }],
+            "colorOrder": [
+              {
+                "type": "repeat",
+                "times": 3,
+                "of": [
+                  { "type": "threads", "yarns": ["green"], "count": 8 },
+                  { "type": "threads", "yarns": ["black"], "count": 2 },
+                  { "type": "threads", "yarns": ["yellow"], "count": 4 }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
