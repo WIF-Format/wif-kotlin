@@ -196,9 +196,11 @@ val text = Wif2.write(draft.copy(title = "New title"))
 
 - A field it does not know is ignored. An entry whose `type` it does not know is an error, because
   the cloth would come out wrong without it. `Wif2Exception` says what was wrong.
-- It reads and writes the file, and nothing more. It does not check that a draft can be woven, or
-  write out the repeats. The guide's [rules](https://developer.wif-format.org/v2/wif-format_v2_guide.html#the-rules)
-  say how to do that.
+- `draft.diagnostics()` lists the mistakes in a draft, such as a yarn that is not in the list, and where
+  each one is. Reading does not check for these.
+- `draft.warpEnds()` and `draft.picks(piece)` write out the repeats and blocks to give every end and pick,
+  and `draft.raisedEnds(piece)` says which ends are raised for each pick. They follow the guide's
+  [rules](https://developer.wif-format.org/v2/wif-format_v2_guide.html#the-rules).
 - `draft.withOnlyExtension("my-program")` leaves out other programs' data before saving.
 - It uses [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization), and has the same
   targets as `wif`. There is no `.xcframework` for it yet.

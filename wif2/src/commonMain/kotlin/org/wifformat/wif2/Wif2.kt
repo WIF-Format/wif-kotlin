@@ -29,7 +29,7 @@ public object Wif2 {
      * Reads a draft. A field this library does not know is ignored.
      *
      * This checks that each field has the right kind of value, and nothing more. A draft can be read and
-     * still have mistakes in it, such as a color order that names a missing yarn.
+     * still have mistakes in it, such as a color order that names a missing yarn: see [diagnostics].
      *
      * @throws Wif2Exception if [text] is not a WIF 2 draft, or has a kind of entry this library does not
      *   know. Such an entry cannot be skipped, because the cloth would come out wrong.
@@ -77,5 +77,5 @@ public object Wif2 {
     private const val MOST_DEPTH = 200
 }
 
-/** A file could not be read. */
+/** A file could not be read, or a draft has a mistake that keeps its ends or picks from being worked out. */
 public class Wif2Exception internal constructor(message: String, cause: Throwable? = null) : Exception(message, cause)

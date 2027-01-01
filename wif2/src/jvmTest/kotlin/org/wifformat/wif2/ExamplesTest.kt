@@ -19,6 +19,15 @@ class ExamplesTest {
         for (file in drafts) same(file, Wif2.write(Wif2.readDraft(file.readText())))
     }
 
+    @Test
+    fun theyHaveNoMistakes() {
+        for (file in files.filter { it.extension == "wif2" }) {
+            val draft = Wif2.readDraft(file.readText())
+            assertEquals(emptyList(), draft.diagnostics(), file.name)
+            for (piece in draft.weft.pieces) assertEquals(draft.picks(piece).size, draft.raisedEnds(piece).size, file.name)
+        }
+    }
+
     private fun same(file: File, written: String) {
         // The writer leaves out a count of 1. It always says what the units, the shed and the weave type are.
         var text = file.readText().replace(", \"count\": 1 }", " }")
