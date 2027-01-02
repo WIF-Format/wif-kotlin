@@ -139,7 +139,7 @@ internal class DraftCheck(private val draft: Draft) {
                 val at = "colorways[$i].yarns.$id"
                 screenColor(yarn.color, at)
                 strands(yarn, unchanged + colorway.yarns, at)
-                if (yarn.strands.isNotEmpty() && unchanged.values.any { id in it.strands }) {
+                if (yarn.strands != null && unchanged.values.any { id in it.strands.orEmpty() }) {
                     report.error(at, "It is a strand of another yarn, so it cannot have strands of its own")
                 }
                 if (id !in draft.yarns) report.warn(at, "The draft has no yarn \"$id\" to replace")
@@ -302,10 +302,11 @@ internal class DraftCheck(private val draft: Draft) {
     }
 
     private fun strands(yarn: Yarn, yarns: Map<String, Yarn>, at: String) {
-        if (yarn.strands.size == 1) report.error(at, "It has only one strand. Strands that are held together are at least 2")
-        for (id in yarn.strands) {
+        val strands = yarn.strands ?: return
+        if (strands.size < 2) report.error(at, "Strands that are held together are at least 2, but it has ${strands.size}")
+        for (id in strands) {
             yarn(id, at)
-            if (yarns[id]?.strands.orEmpty().isNotEmpty()) report.error(at, "The strand \"$id\" has strands of its own")
+            if (yarns[id]?.strands != null) report.error(at, "The strand \"$id\" has strands of its own")
         }
     }
 

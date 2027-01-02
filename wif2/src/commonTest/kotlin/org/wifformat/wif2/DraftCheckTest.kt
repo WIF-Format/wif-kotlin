@@ -91,7 +91,8 @@ class DraftCheckTest {
         assertEquals(emptyList(), with("a", "b").diagnostics())
         assertEquals(emptyList(), with("a", "a", "c").diagnostics())
         assertEquals(with("a", "b").yarns, Wif2.readDraft(Wif2.write(with("a", "b"))).yarns)
-        assertEquals(listOf("yarns.both: It has only one strand. Strands that are held together are at least 2"), errors(with("a")))
+        assertEquals(listOf("yarns.both: Strands that are held together are at least 2, but it has 1"), errors(with("a")))
+        assertEquals(listOf("yarns.both: Strands that are held together are at least 2, but it has 0"), errors(with()))
         assertEquals(listOf("yarns.both: There is no yarn \"zebra\""), errors(with("a", "zebra")))
         assertEquals(listOf("yarns.both: The strand \"ab\" has strands of its own"), errors(with("a", "ab")))
 

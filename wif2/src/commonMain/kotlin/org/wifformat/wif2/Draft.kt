@@ -118,7 +118,7 @@ public data class Yarn(
      * Only for strands that are held together as one thread: the id of the yarn of each. A yarn that is used doubled
      * is there twice. These yarns have no strands of their own.
      */
-    val strands: List<String> = emptyList(),
+    val strands: List<String>? = null,
     val colorName: String? = null,
     val colorNumber: String? = null,
     val maker: String? = null,
@@ -183,7 +183,10 @@ public sealed interface ThreadingEntry {
     @SerialName("floating-selvedge")
     public data class FloatingSelvedge(val yarn: String) : ThreadingEntry
 
-    /** A mark that the weaver left, such as between two groups of ends. It is not a thread. [color] is only to show it in. */
+    /**
+     * A mark that the weaver left, such as between two groups of ends. It is not a thread, so it has no yarn.
+     * [color] is the color to show it in, as `#rrggbb`.
+     */
     @Serializable
     @SerialName("marker")
     public data class Marker(val label: String? = null, val color: String? = null) : ThreadingEntry
@@ -236,7 +239,7 @@ public sealed interface PickEntry {
     @SerialName("heddles")
     public data class Heddles(val picks: List<List<HeddlePosition>>, val pickup: String? = null) : PickEntry
 
-    /** A mark that the weaver left. It is not a pick. [color] is only to show it in. */
+    /** A mark that the weaver left. It is not a pick, so it has no yarn. [color] is the color to show it in, as `#rrggbb`. */
     @Serializable
     @SerialName("marker")
     public data class Marker(val label: String? = null, val color: String? = null) : PickEntry
