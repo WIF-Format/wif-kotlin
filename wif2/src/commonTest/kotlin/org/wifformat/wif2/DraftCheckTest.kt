@@ -11,8 +11,8 @@ class DraftCheckTest {
     private fun colors(vararg yarns: String): List<ColorEntry> = yarns.map { ColorEntry.Threads(it) }
     private fun treadles(vararg treadles: Int): List<PickEntry> = listOf(PickEntry.Treadles(treadles.map { listOf(it) }))
 
-    private fun section(picks: List<PickEntry>, colors: List<ColorEntry>, length: Double? = null, tabby: Tabby? = null) =
-        Section(picks = picks, colorOrder = colors, length = length, tabby = tabby)
+    private fun section(picks: List<PickEntry>, colors: List<ColorEntry>, length: Double? = null, times: Int? = null, tabby: Tabby? = null) =
+        Section(picks = picks, colorOrder = colors, length = length, times = times, tabby = tabby)
 
     private fun draft(
         vararg sections: Section,
@@ -52,7 +52,8 @@ class DraftCheckTest {
                 "warp.threading[2]: This entry is for a rigid-heddle loom",
                 "weft.pieces[0].sections[0].picks[0].of[0]: Treadle 7 is not in the tie-up, which has 4",
                 "weft.pieces[0].sections[0].colorOrder[0]: There is no yarn \"zebra\"",
-                "weft.pieces[0].sections[0].length: A length needs a sett for the weft, to work out how many picks it is",
+                "weft.pieces[0].sections[0].length: A length needs a sett for the weft, to estimate how many times to weave the picks",
+                "weft.pieces[0].sections[0].times: A section with a length must also say about how many times to weave the picks",
             ),
             errors(draft),
         )
@@ -132,10 +133,11 @@ class DraftCheckTest {
         assertEquals(1, errors(ends(10_000, 10_000)).size)
         assertEquals(listOf("warp: There are more than 100,000 ends or picks"), errors(draft(section(twill, a), warpColors = listOf(ColorEntry.Repeat(10_000, colors("a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b"))))))
 
-        fun picks(vararg lengths: Double) = draft(*lengths.map { section(twill, a, length = it) }.toTypedArray(), sett = 10.0)
-        assertEquals(emptyList(), errors(picks(5_000.0, 5_000.0)))
-        assertEquals(listOf("weft.pieces[0]: There are more than 100,000 ends or picks"), errors(picks(5_000.0, 5_001.0)))
-        assertEquals(1, errors(picks(1e300)).size)
+        val fourHundred = listOf(PickEntry.Repeat(100, twill))
+        fun picks(vararg times: Int) = draft(*times.map { section(fourHundred, a, times = it) }.toTypedArray())
+        assertEquals(emptyList(), errors(picks(125, 125)))
+        assertEquals(listOf("weft.pieces[0]: There are more than 100,000 ends or picks"), errors(picks(125, 126)))
+        assertEquals(1, errors(picks(10_000)).size)
     }
 
     @Test
@@ -194,14 +196,21 @@ class DraftCheckTest {
 
     @Test
     fun checksTheSettOfASection() {
-        val hem = section(twill, a, length = 2.0, tabby = Tabby(twill, a)).copy(sett = 24.0)
+        val hem = section(twill, a, length = 2.0, times = 6, tabby = Tabby(twill, a)).copy(sett = 24.0)
         assertEquals(emptyList(), draft(hem).diagnostics())
         assertEquals(listOf("weft.pieces[0].sections[0].sett: It is -0.5; it must be more than 0"), errors(draft(hem.copy(sett = -0.5))))
     }
 
     @Test
-    fun withALengthTheColorsDoNotHaveToComeOutEven() {
-        assertEquals(emptyList(), draft(section(twill, colors("a", "b", "c"), length = 2.0), sett = 10.0).diagnostics())
+    fun withTimesTheColorsDoNotHaveToComeOutEven() {
+        assertEquals(emptyList(), draft(section(twill, colors("a", "b", "c"), times = 5)).diagnostics())
+    }
+
+    @Test
+    fun timesIsFrom1To10000() {
+        for (times in listOf(0, -1, 10_001)) {
+            assertEquals(listOf("weft.pieces[0].sections[0].times: It is $times; it must be from 1 to 10,000"), errors(draft(section(twill, a, times = times))))
+        }
     }
 
     @Test

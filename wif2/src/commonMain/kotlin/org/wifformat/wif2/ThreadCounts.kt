@@ -1,7 +1,5 @@
 package org.wifformat.wif2
 
-import kotlin.math.floor
-
 /*
  * Counts the ends and picks of a draft, to check that there are some, that there are not too many, and that the
  * lists come out even. A draft is stored the way it is printed, with brackets: "repeat these four ends 10 times".
@@ -70,15 +68,5 @@ internal fun countSlots(entries: List<PickupEntry>): Long = entries.sumOf { entr
  * @param sheds how many picks are in its list of picks
  * @param colors how many are in its color order
  */
-internal fun Draft.patternPickCount(piece: Piece, section: Section, sheds: Long, colors: Long): Long {
-    val length = section.length ?: return maxOf(sheds, colors)
-    // The sett is how many picks there are in an inch (or a centimeter).
-    val sett = section.sett ?: piece.sett ?: weft.sett ?: return sheds
-
-    // Weave the whole list as many times as comes closest to the length. Tabby doubles the picks.
-    val picksInOneRepeat = if (section.tabby == null) sheds else sheds * 2
-    val repeats = length * sett / picksInOneRepeat
-    // A half rounds up. The tiny addition is for a length such as 0.35, which is not stored exactly.
-    val rounded = floor(repeats + 0.5 + 0.000000001)
-    return rounded.coerceIn(1.0, MOST_THREADS + 1.0).toLong() * sheds
-}
+internal fun patternPickCount(section: Section, sheds: Long, colors: Long): Long =
+    section.times?.let { it * sheds } ?: maxOf(sheds, colors)

@@ -25,7 +25,7 @@
     "sett": 20,
     "pieces": [
       { "sections": [
-        { "length": 0.5,
+        { "length": 0.5, "times": 3,
           "picks": [ { "type": "treadles", "picks": [[1], [2], [3], [4]] } ],
           "colorOrder": [
             { "type": "threads", "yarn": "white", "count": 4 },
