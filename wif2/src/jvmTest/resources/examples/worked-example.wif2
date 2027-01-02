@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.wif-format.org/v2/wif2.schema.json",
+  "wif": "2.0",
+  "title": "Worked example",
+  "loom": { "type": "shaft", "shafts": 4, "treadles": 4, "shed": "rising" },
+  "yarns": {
+    "navy": { "color": "#1F3A6B" },
+    "gold": { "color": "#D9A62E" },
+    "white": { "color": "#FFFFFF" },
+    "red": { "color": "#B3262E" }
+  },
+  "warp": {
+    "sett": 20,
+    "threading": [
+      { "type": "repeat", "times": 2, "of": [ { "type": "ends", "shafts": [1, 2, 3, 4] } ] },
+      { "type": "ends", "shafts": [3, 2] }
+    ],
+    "colorOrder": [
+      { "type": "threads", "yarns": ["navy"], "count": 3 },
+      { "type": "threads", "yarns": ["gold"], "count": 2 }
+    ]
+  },
+  "tieup": [ [1, 2], [2, 3], [3, 4], [1, 4] ],
+  "weft": {
+    "sett": 20,
+    "pieces": [
+      { "sections": [
+        { "length": 0.5,
+          "picks": [ { "type": "treadles", "picks": [[1], [2], [3], [4]] } ],
+          "colorOrder": [
+            { "type": "threads", "yarns": ["white"], "count": 4 },
+            { "type": "threads", "yarns": ["red"], "count": 4 }
+          ] }
+      ] }
+    ]
+  }
+}

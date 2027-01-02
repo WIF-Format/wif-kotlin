@@ -6,6 +6,7 @@ import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import org.wifformat.json.WordOrUnknown
 
 /**
  * A WIF 2 draft, as it is in a `.wif2` file. The
@@ -17,9 +18,10 @@ import kotlinx.serialization.json.JsonObject
 @Serializable
 @OptIn(ExperimentalSerializationApi::class)
 public data class Draft(
-    @SerialName("\$schema") val schema: String? = null,
-    /** The version of the format. */
-    @Required val wif: Int = Wif2.VERSION,
+    /** The address of the schema that the file named. [Wif2.write] always writes its own. */
+    @SerialName($$"$schema") val schema: String? = null,
+    /** The version of the format, such as `2.0`. [Wif2.write] always writes its own. */
+    @Required val wif: String = Wif2.VERSION,
     val title: String? = null,
     val author: String? = null,
     /** The date the draft was made, as `YYYY-MM-DD`. */
@@ -29,9 +31,11 @@ public data class Draft(
     val rights: String? = null,
     val basedOn: String? = null,
     val structure: String? = null,
-    @EncodeDefault val weaveType: WeaveType = WeaveType.BALANCED,
+    @EncodeDefault
+    @Serializable(with = WeaveTypeOrUnknown::class)
+    val weaveType: WeaveType = WeaveType.BALANCED,
     val notes: String? = null,
-    /** The unit of every length, sett and spacing in the draft. */
+    /** The unit of every length and sett in the draft. */
     @EncodeDefault val units: LengthUnit = LengthUnit.INCH,
     val loom: Loom,
     /** The yarns, by the id that color orders use, such as `navy`. */
@@ -65,7 +69,12 @@ public enum class WeaveType {
     @SerialName("double-weave") DOUBLE_WEAVE,
     /** Double weave with the layers joined along one edge, so that it opens out to twice the width of the loom. */
     @SerialName("double-width") DOUBLE_WIDTH,
+    /** A word that this library does not know, from a later version of the format. Draw it as [BALANCED]. */
+    @SerialName("unknown") UNKNOWN,
 }
+
+internal object WeaveTypeOrUnknown :
+    WordOrUnknown<WeaveType>(WeaveType.serializer(), WeaveType.entries, WeaveType.UNKNOWN)
 
 @Serializable
 public enum class LengthUnit {
@@ -132,11 +141,10 @@ public data class Warp(
     /** Ends per unit. */
     val sett: Double? = null,
     val reeds: List<Reed> = emptyList(),
-    val length: Double? = null,
+    /** Extra warp for take-up: what bending over and under the weft uses up. */
     val takeUp: Double? = null,
+    /** Extra warp that cannot be woven, and any for sampling. */
     val loomWaste: Double? = null,
-    /** The yarn of the floating selvedge at each side. These ends are not in [threading] or [colorOrder]. */
-    val floatingSelvedge: String? = null,
     val threading: List<ThreadingEntry>,
     val colorOrder: List<ColorEntry>,
 )
@@ -147,7 +155,7 @@ public data class Reed(val dents: Double, val sley: List<Int>)
 
 @Serializable
 public sealed interface ThreadingEntry {
-    /** Ends in a row: the shaft of each, or 0 for an end on none. */
+    /** Ends in a row: the shaft of each. */
     @Serializable
     @SerialName("ends")
     public data class Ends(val shafts: List<Int>) : ThreadingEntry
@@ -161,6 +169,19 @@ public sealed interface ThreadingEntry {
     @Serializable
     @SerialName("heddle-ends")
     public data class HeddleEnds(val through: List<List<HeddlePlace>>) : ThreadingEntry
+
+    /**
+     * A thread at the edge of the warp that goes through the reed but not through a heddle. It is the first or the
+     * last entry of [Warp.threading]. The color order skips it, so it has its own [yarn].
+     */
+    @Serializable
+    @SerialName("floating-selvedge")
+    public data class FloatingSelvedge(val yarn: String) : ThreadingEntry
+
+    /** A mark that the weaver left, such as between two groups of ends. It is not a thread. */
+    @Serializable
+    @SerialName("marker")
+    public data class Marker(val label: String? = null) : ThreadingEntry
 
     /** A block from [Blocks.threading]. */
     @Serializable
@@ -182,11 +203,12 @@ public enum class HeddlePlace {
 public sealed interface ColorEntry {
     /**
      * [count] threads in a row, each made of [yarns]: usually one, the same one twice if it is used
-     * doubled, or different ones that are held together.
+     * doubled, or different ones that are held together. They have their own [sett] if they are closer together
+     * or farther apart than the rest.
      */
     @Serializable
     @SerialName("threads")
-    public data class Threads(val yarns: List<String>, val count: Int = 1, val spacing: Double? = null) : ColorEntry
+    public data class Threads(val yarns: List<String>, val count: Int = 1, val sett: Double? = null) : ColorEntry
 
     @Serializable
     @SerialName("repeat")
@@ -209,6 +231,11 @@ public sealed interface PickEntry {
     @Serializable
     @SerialName("heddles")
     public data class Heddles(val picks: List<List<HeddlePosition>>, val pickup: String? = null) : PickEntry
+
+    /** A mark that the weaver left. It is not a pick. */
+    @Serializable
+    @SerialName("marker")
+    public data class Marker(val label: String? = null) : PickEntry
 
     /** A block from [Blocks.weaving]. */
     @Serializable
@@ -256,6 +283,11 @@ public data class Blocks(
 public data class Weft(
     /** Picks per unit. */
     val sett: Double? = null,
+    /**
+     * How much warp to leave between one piece and the next, counting each piece that [Piece.make] repeats. It uses
+     * up warp, but has no picks.
+     */
+    val spaceBetween: Double? = null,
     /** Everything woven on the warp, in order. */
     val pieces: List<Piece>,
 )
@@ -271,12 +303,8 @@ public data class Piece(
     /** This piece's own picks per unit, if they are not the weft's. */
     val sett: Double? = null,
     val sections: List<Section>,
-    val finished: FinishedSize? = null,
     val notes: String? = null,
 )
-
-@Serializable
-public data class FinishedSize(val width: Double? = null, val length: Double? = null, val fringe: Double? = null)
 
 /** A part of a piece, such as a hem or the body. */
 @Serializable
@@ -287,6 +315,8 @@ public data class Section(
     val tabby: Tabby? = null,
     /** About how long to weave, repeating [picks] and ending with a full repeat. */
     val length: Double? = null,
+    /** Picks per unit, if it differs from the piece's. */
+    val sett: Double? = null,
     val notes: String? = null,
 )
 

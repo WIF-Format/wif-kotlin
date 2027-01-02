@@ -1,6 +1,6 @@
 {
-  "$schema": "https://wif-format.org/schema/yarns/v1/wifyarn.schema.json",
-  "wifYarns": 1,
+  "$schema": "https://developer.wif-format.org/yarns/v1/wifyarn.schema.json",
+  "wifYarns": "1.0",
   "title": "Example Mill cottons",
   "publisher": { "name": "Example Mill" },
   "updated": "2026-12-31",
@@ -22,6 +22,7 @@
           "id": "8-2", "name": "Everyday Cotton 8/2", "size": "8/2",
           "count": { "system": "cotton", "size": 8, "plies": 2 },
           "fiber": "100% cotton", "finish": "unmercerized", "yardsPerPound": 3360,
+          "crafts": ["weaving"],
           "setts": [
             { "structure": "plain weave", "endsPerInch": 18, "endsPerInchUpTo": 20 },
             { "structure": "twill", "endsPerInch": 20, "endsPerInchUpTo": 24 }
@@ -32,7 +33,9 @@
           "id": "16-2", "name": "Everyday Cotton 16/2", "size": "16/2",
           "count": { "system": "cotton", "size": 16, "plies": 2 },
           "fiber": "100% cotton", "finish": "unmercerized", "yardsPerPound": 6720,
-          "colors": ["100", "110"]
+          "colors": ["100", "110"],
+          "crafts": ["weaving", "embroidery"],
+          "setts": [ { "structure": "plain weave", "endsPerCentimeter": 12, "endsPerCentimeterUpTo": 14 } ]
         }
       ]
     }

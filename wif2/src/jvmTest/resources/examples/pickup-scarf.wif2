@@ -1,6 +1,6 @@
 {
-  "$schema": "https://wif-format.org/schema/wif2.schema.json",
-  "wif": 2,
+  "$schema": "https://developer.wif-format.org/v2/wif2.schema.json",
+  "wif": "2.0",
   "title": "Pick-up Scarf",
   "author": "Sample",
   "structure": "Plain weave with warp floats",
@@ -67,8 +67,7 @@
             "colorOrder": [{ "type": "threads", "yarns": ["gray"] }],
             "length": 5
           }
-        ],
-        "finished": { "width": 23, "length": 155, "fringe": 10 }
+        ]
       }
     ]
   }

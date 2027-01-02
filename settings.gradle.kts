@@ -32,5 +32,6 @@ plugins {
 }
 
 include(":wif")
+include(":wif-json")
 include(":wif2")
 include(":wifyarn")

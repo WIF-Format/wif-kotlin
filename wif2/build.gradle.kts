@@ -11,6 +11,7 @@ version = "0.1.0-SNAPSHOT"
 
 kotlin {
     explicitApi()
+    compilerOptions { optIn.add("org.wifformat.json.InternalWifApi") }
 
     jvm {
         compilerOptions { jvmTarget = JvmTarget.JVM_11 }
@@ -33,6 +34,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.serialization.json)
+            implementation(project(":wif-json"))
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
