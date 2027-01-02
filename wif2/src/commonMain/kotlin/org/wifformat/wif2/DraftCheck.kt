@@ -35,6 +35,9 @@ internal class DraftCheck(private val draft: Draft) {
     private val levelsInThreadingBlock = threadingBlocks.mapValues { (_, entries) -> threadingLevels(entries) }
     private val levelsInWeavingBlock = weavingBlocks.mapValues { (_, entries) -> pickLevels(entries) }
 
+    /** The yarns that are threads in the draft, and not only strands of another yarn. */
+    private val yarnsUsed = LinkedHashSet<String>()
+
     /** The pick-up sticks that have been checked. Many picks can use the same one. */
     private val sticksChecked = HashSet<String>()
 
@@ -119,7 +122,7 @@ internal class DraftCheck(private val draft: Draft) {
         return 0
     }
 
-    /** What the ends and picks do not depend on. */
+    /** What the ends and picks do not depend on. It comes last, when all the yarns that are used are known. */
     fun theRest() {
         val loom = draft.loom
         if (loom is Loom.Shaft) {
@@ -138,6 +141,7 @@ internal class DraftCheck(private val draft: Draft) {
             screenColor(yarn.color, "yarns.$id")
             strands(yarn, draft.yarns, "yarns.$id")
         }
+        warnIfSameColor(draft.yarns, draft.yarns.keys, "yarns")
         draft.colorways.forEachIndexed { i, colorway ->
             val unchanged = draft.yarns - colorway.yarns.keys
             for ((id, yarn) in colorway.yarns) {
@@ -149,6 +153,7 @@ internal class DraftCheck(private val draft: Draft) {
                 }
                 if (id !in draft.yarns) report.warn(at, "The draft has no yarn \"$id\" to replace")
             }
+            warnIfSameColor(draft.yarns + colorway.yarns, colorway.yarns.keys, "colorways[$i].yarns")
         }
     }
 
@@ -170,6 +175,7 @@ internal class DraftCheck(private val draft: Draft) {
                 }
                 is ThreadingEntry.FloatingSelvedge -> {
                     yarn(entry.yarn, at)
+                    yarnsUsed.add(entry.yarn)
                     val atTheEdge = level == 0 && !inBlock && (i == 0 || i == entries.lastIndex)
                     if (!atTheEdge) report.error(at, "A floating selvedge must be the first or the last entry of the warp's threading")
                 }
@@ -224,6 +230,7 @@ internal class DraftCheck(private val draft: Draft) {
             when (entry) {
                 is ColorEntry.Threads -> {
                     yarn(entry.yarn, at)
+                    yarnsUsed.add(entry.yarn)
                     if (entry.count !in 1..MOST_TIMES) report.error(at, "The count is ${entry.count}; it must be from 1 to 10,000")
                     positive(entry.sett, at)
                 }
@@ -312,6 +319,16 @@ internal class DraftCheck(private val draft: Draft) {
         for (id in strands) {
             yarn(id, at)
             if (yarns[id]?.strands != null) report.error(at, "The strand \"$id\" has strands of its own")
+        }
+    }
+
+    /** Weavers tell the yarns apart by their colors on the screen. This looks only at the yarns in [changed]. */
+    private fun warnIfSameColor(yarns: Map<String, Yarn>, changed: Set<String>, where: String) {
+        val sameColor = yarns.filterKeys { it in yarnsUsed }.entries.groupBy({ it.value.color?.lowercase() }, { it.key })
+        for ((color, ids) in sameColor) {
+            if (color != null && ids.size > 1 && ids.any { it in changed }) {
+                report.warn(where, "These yarns have the same color, so they look the same on the screen: ${ids.joinToString(", ")}")
+            }
         }
     }
 

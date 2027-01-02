@@ -111,6 +111,25 @@ class DraftCheckTest {
     }
 
     @Test
+    fun warnsIfTwoYarnsLookTheSame() {
+        fun warnings(draft: Draft) = draft.diagnostics().map { it.toString() }
+        val navy = Yarn(color = "#1F3A6B")
+        val draft = draft(section(twill, colors("a", "b")))
+        assertEquals(
+            listOf("WARNING: These yarns have the same color, so they look the same on the screen: a, b (yarns)"),
+            warnings(draft.copy(yarns = mapOf("a" to navy, "b" to Yarn(color = "#1f3a6b")))),
+        )
+        assertEquals(emptyList(), warnings(draft.copy(yarns = mapOf("a" to navy, "b" to Yarn(), "not used" to navy))))
+        assertEquals(emptyList(), warnings(draft.copy(yarns = mapOf("a" to Yarn(), "b" to Yarn()))), "no color is not the same color")
+        // The strand "c" is not a thread, so it does not have to look different.
+        assertEquals(emptyList(), warnings(draft.copy(yarns = mapOf("c" to navy, "a" to navy.copy(strands = listOf("c", "c")), "b" to Yarn()))))
+        assertEquals(
+            listOf("WARNING: These yarns have the same color, so they look the same on the screen: a, b (colorways[0].yarns)"),
+            warnings(draft.copy(colorways = listOf(Colorway("White", mapOf("a" to Yarn(color = "#FFFFFF")))))),
+        )
+    }
+
+    @Test
     fun warnsAboutAMarkerColorThatIsNotAColor() {
         val draft = draft(section(twill, a), threading = straight + ThreadingEntry.Marker(color = "red"))
         assertEquals(listOf("WARNING: \"red\" is not a color such as #1F3A6B (warp.threading[1])"), draft.diagnostics().map { it.toString() })
