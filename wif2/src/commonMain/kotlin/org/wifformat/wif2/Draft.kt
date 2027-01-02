@@ -6,6 +6,7 @@ import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import org.wifformat.json.WordOrUnknown
 
 /**
  * A WIF 2 draft, as it is in a `.wif2` file. The
@@ -18,7 +19,7 @@ import kotlinx.serialization.json.JsonObject
 @OptIn(ExperimentalSerializationApi::class)
 public data class Draft(
     /** The address of the schema that the file named. [Wif2.write] always writes its own. */
-    @SerialName("\$schema") val schema: String? = null,
+    @SerialName($$"$schema") val schema: String? = null,
     /** The version of the format, such as `2.0`. [Wif2.write] always writes its own. */
     @Required val wif: String = Wif2.VERSION,
     val title: String? = null,
@@ -71,6 +72,9 @@ public enum class WeaveType {
     /** A word that this library does not know, from a later version of the format. Draw it as [BALANCED]. */
     @SerialName("unknown") UNKNOWN,
 }
+
+internal object WeaveTypeOrUnknown :
+    WordOrUnknown<WeaveType>(WeaveType.serializer(), WeaveType.entries, WeaveType.UNKNOWN)
 
 @Serializable
 public enum class LengthUnit {

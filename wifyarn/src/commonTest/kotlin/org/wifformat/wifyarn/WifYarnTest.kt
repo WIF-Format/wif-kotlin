@@ -75,12 +75,21 @@ class WifYarnTest {
         assertEquals(yarn, WifYarn.read(WifYarn.write(changed)).colorLists[0].yarns[0])
     }
 
+    /** What the reader says when the file has [version], which is JSON, as its version. */
+    private fun withVersion(version: String) = message(text.replace("\"wifYarns\": \"1.0\"", "\"wifYarns\": $version"))
+
+    @Test
+    fun saysWhatIsWrongWithTheVersion() {
+        assertTrue("has no" in message("{}"))
+        for (version in listOf("null")) assertTrue("has no" in withVersion(version), version)
+        for (version in listOf("2", "\"\"", "\"x\"", "[2]", "{}")) assertTrue("should be text" in withVersion(version), version)
+        for (version in listOf("\"0.9\"")) assertTrue("older version" in withVersion(version), version)
+        for (version in listOf("\"2.0\"", "\"10.0\"")) assertTrue("newer version of this program" in withVersion(version), version)
+    }
+
     @Test
     fun saysWhenItIsNotAYarnCollection() {
         assertTrue("\"wifYarns\"" in message("{ \"wif\": \"2.0\" }"))
-        for (version in listOf("\"2.0\"", "\"10.0\"", "\"\"", "1")) {
-            assertTrue(version in message(text.replace("\"wifYarns\": \"1.0\"", "\"wifYarns\": $version")), version)
-        }
         for (bad in listOf("", "[]", "null", "{ \"wifYarns\": \"1.0\" }", text.dropLast(5))) message(bad)
         assertTrue("too many brackets" in message("{ \"wifYarns\": \"1.0\", \"x\": " + "[".repeat(100_000)))
     }

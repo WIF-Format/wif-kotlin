@@ -6,6 +6,9 @@ Three Kotlin Multiplatform libraries for weaving files:
 - **`wif2`** reads and writes the proposed [WIF 2](#wif-2) drafts (`.wif2`).
 - **`wifyarn`** reads and writes the proposed [yarn collections](#yarn-collections) (`.wifyarn`).
 
+A fourth, `wif-json`, holds the code that `wif2` and `wifyarn` share. It comes with them, and is not for use
+on its own.
+
 ## The `wif` library
 
 A Kotlin Multiplatform library that **reads and writes** WIF weaving draft files (`.wif`), and
@@ -198,9 +201,8 @@ val text = Wif2.write(draft.copy(title = "New title"))
   the cloth would come out wrong without it. `Wif2Exception` says what was wrong.
 - `draft.diagnostics()` lists the mistakes in a draft, such as a yarn that is not in the list, and where
   each one is. Reading does not check for these.
-- `draft.warpEnds()` and `draft.picks(piece)` write out the repeats and blocks to give every end and pick,
-  and `draft.raisedEnds(piece)` says which ends are raised for each pick. They follow the guide's
-  [rules](https://developer.wif-format.org/v2/wif-format_v2_guide.html#the-rules).
+- It keeps repeats and blocks as they are. A program that needs every end and pick works them out by the
+  guide's [rules](https://developer.wif-format.org/v2/wif-format_v2_guide.html#the-rules).
 - `draft.withOnlyExtension("my-program")` leaves out other programs' data before saving.
 - It uses [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization), and has the same
   targets as `wif`. There is no `.xcframework` for it yet.

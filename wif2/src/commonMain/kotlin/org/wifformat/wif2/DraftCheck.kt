@@ -2,7 +2,7 @@ package org.wifformat.wif2
 
 /**
  * The mistakes in the draft, or an empty list if there are none. With no
- * [errors][Wif2Diagnostic.Severity.ERROR], every end and pick can be worked out.
+ * [errors][Wif2Diagnostic.Severity.ERROR], a program can work out every end and pick.
  *
  * Reading a draft does not do this, so that a draft can also be checked while someone changes it.
  */
@@ -38,25 +38,25 @@ internal class DraftCheck(private val draft: Draft) {
     /** The pick-up sticks that have been checked. Many picks can use the same one. */
     private val sticksChecked = HashSet<String>()
 
-    // ---- The warp and the pieces. Nothing is written out until the lists have no errors. ----
+    // ---- The warp and the pieces. Nothing is counted until the lists have no errors. ----
 
-    fun warp(): Report {
+    fun warp() {
         val errorsBefore = errorCount()
         for ((name, entries) in threadingBlocks) threading(entries, "blocks.threading.$name", inBlock = true)
         threading(draft.warp.threading, "warp.threading")
         colors(draft.warp.colorOrder, "warp.colorOrder")
-        if (errorCount() > errorsBefore) return report
+        if (errorCount() > errorsBefore) return
 
-        reportTooMany("warp") {
-            val ends = draft.writeOutThreading(draft.warp.threading).size
-            val colors = writeOutColors(draft.warp.colorOrder).size
-            if (ends == 0) return@reportTooMany report.error("warp.threading", "There are no ends on the shafts or heddles")
-            warnIfUneven("warp", "threading", ends, "color order", colors)
+        val ends = draft.countEnds(draft.warp.threading)
+        val colors = countColors(draft.warp.colorOrder)
+        when {
+            ends == 0L -> report.error("warp.threading", "There are no ends on the shafts or heddles")
+            maxOf(ends, colors) > MOST_THREADS -> tooMany("warp")
+            else -> warnIfUneven("warp", "threading", ends, colors)
         }
-        return report
     }
 
-    fun piece(piece: Piece, where: String): Report {
+    fun piece(piece: Piece, where: String) {
         val errorsBefore = errorCount()
         val tieup = piece.tieup ?: draft.tieup
         if (tieup != null) tieup(tieup, if (piece.tieup != null) "$where.tieup" else "tieup")
@@ -67,14 +67,11 @@ internal class DraftCheck(private val draft: Draft) {
         positive(draft.weft.sett, "weft.sett")
         if (piece.sections.isEmpty()) report.error("$where.sections", "There are no sections")
         piece.sections.forEachIndexed { i, section -> section(section, piece, tieup, "$where.sections[$i]") }
-        if (errorCount() > errorsBefore) return report
+        if (errorCount() > errorsBefore) return
 
-        reportTooMany(where) {
-            var total = 0L
-            piece.sections.forEachIndexed { i, section -> total += pickCount(section, piece, "$where.sections[$i]") }
-            if (total > MOST_THREADS) throw tooManyThreads()
-        }
-        return report
+        var total = 0L
+        piece.sections.forEachIndexed { i, section -> total += pickCount(section, piece, "$where.sections[$i]") }
+        if (total > MOST_THREADS) tooMany(where)
     }
 
     private fun section(section: Section, piece: Piece, tieup: List<List<Int>>?, where: String) {
@@ -94,16 +91,20 @@ internal class DraftCheck(private val draft: Draft) {
 
     /** How many picks the section has, with its tabby picks. */
     private fun pickCount(section: Section, piece: Piece, where: String): Long {
-        val sheds = draft.writeOutPicks(section.picks).size
-        val colors = writeOutColors(section.colorOrder).size
-        if (sheds == 0) return noPicks("$where.picks")
+        val sheds = draft.countPicks(section.picks)
+        val colors = countColors(section.colorOrder)
+        if (sheds == 0L) return noPicks("$where.picks")
+        // One list that is too long is too many, even if the section has a length and stops before the end of it.
+        if (maxOf(sheds, colors) > MOST_THREADS) return maxOf(sheds, colors)
         // With a length, the color order stops wherever the section ends, so it does not have to come out even.
-        if (section.length == null) warnIfUneven(where, "picks", sheds, "color order", colors)
+        if (section.length == null) warnIfUneven(where, "picks", sheds, colors)
         val count = draft.patternPickCount(piece, section, sheds, colors)
+
         val tabby = section.tabby ?: return count
-        // Written out only to find out whether they are empty or too long.
-        if (draft.writeOutPicks(tabby.picks).isEmpty()) return noPicks("$where.tabby.picks")
-        writeOutColors(tabby.colorOrder)
+        val tabbySheds = draft.countPicks(tabby.picks)
+        val tabbyColors = countColors(tabby.colorOrder)
+        if (tabbySheds == 0L) return noPicks("$where.tabby.picks")
+        if (maxOf(tabbySheds, tabbyColors) > MOST_THREADS) return maxOf(tabbySheds, tabbyColors)
         return count * 2
     }
 
@@ -240,7 +241,7 @@ internal class DraftCheck(private val draft: Draft) {
         if (!sticksChecked.add(name)) return
         val errorsBefore = errorCount()
         stick(pattern, "pickups.$name")
-        if (errorCount() == errorsBefore) reportTooMany("pickups.$name") { writeOutStick(pattern) }
+        if (errorCount() == errorsBefore && countSlots(pattern) > MOST_THREADS) tooMany("pickups.$name")
     }
 
     // ---- Repeats and blocks ----
@@ -320,21 +321,14 @@ internal class DraftCheck(private val draft: Draft) {
         if (value != null && !(value > 0)) report.error(at, "It is $value; it must be more than 0")
     }
 
-    /** Warns if the shorter list does not fit into the longer one a whole number of times. */
-    private fun warnIfUneven(where: String, name: String, size: Int, otherName: String, otherSize: Int) {
-        if (maxOf(size, otherSize) % minOf(size, otherSize) != 0) {
-            report.warn(where, "The $name ($size) and the $otherName ($otherSize) do not come out even")
+    /** Warns if a list and its color order do not come out even: the shorter must fit into the longer a whole number of times. */
+    private fun warnIfUneven(where: String, name: String, size: Long, colors: Long) {
+        if (maxOf(size, colors) % minOf(size, colors) != 0L) {
+            report.warn(where, "The $name ($size) and the color order ($colors) do not come out even")
         }
     }
 
-    /** Does [work], and reports it if that finds more ends or picks than are allowed. */
-    private fun reportTooMany(where: String, work: () -> Unit) {
-        try {
-            work()
-        } catch (e: Wif2Exception) {
-            report.error(where, e.message!!)
-        }
-    }
+    private fun tooMany(at: String) = report.error(at, "There are more than 100,000 ends or picks")
 
     private fun errorCount() = report.list.count { it.severity == Wif2Diagnostic.Severity.ERROR }
 }

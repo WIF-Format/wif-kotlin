@@ -4,6 +4,7 @@ import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import org.wifformat.json.WordOrUnknown
 
 /**
  * The yarns that a mill makes or a shop sells, as they are in a `.wifyarn` file. Read one with
@@ -12,7 +13,7 @@ import kotlinx.serialization.json.JsonObject
 @Serializable
 public data class YarnCollection(
     /** The address of the schema that the file named. [WifYarn.write] always writes its own. */
-    @SerialName("\$schema") val schema: String? = null,
+    @SerialName($$"$schema") val schema: String? = null,
     /** The version of the format, such as `1.0`. [WifYarn.write] always writes its own. */
     @Required val wifYarns: String = WifYarn.VERSION,
     val title: String? = null,
@@ -76,6 +77,9 @@ public enum class ColorBasis {
     @SerialName("unknown") UNKNOWN,
 }
 
+internal object ColorBasisOrUnknown :
+    WordOrUnknown<ColorBasis>(ColorBasis.serializer(), ColorBasis.entries, ColorBasis.UNKNOWN)
+
 /** One yarn, in some or all of the colors in its [ColorList]. */
 @Serializable
 public data class CollectionYarn(
@@ -134,6 +138,9 @@ public enum class CountSystem {
     /** A word that this library does not know, from a later version of the format. Show [CollectionYarn.size]. */
     @SerialName("unknown") UNKNOWN,
 }
+
+internal object CountSystemOrUnknown :
+    WordOrUnknown<CountSystem>(CountSystem.serializer(), CountSystem.entries, CountSystem.UNKNOWN)
 
 @Serializable
 public data class ScreenColor(val color: String, @Serializable(with = ColorBasisOrUnknown::class) val basis: ColorBasis? = null)

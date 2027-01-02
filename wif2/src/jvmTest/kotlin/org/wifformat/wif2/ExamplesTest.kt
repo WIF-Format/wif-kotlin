@@ -22,9 +22,7 @@ class ExamplesTest {
     @Test
     fun theyHaveNoMistakes() {
         for (file in files.filter { it.extension == "wif2" }) {
-            val draft = Wif2.readDraft(file.readText())
-            assertEquals(emptyList(), draft.diagnostics(), file.name)
-            for (piece in draft.weft.pieces) assertEquals(draft.picks(piece).size, draft.raisedEnds(piece).size, file.name)
+            assertEquals(emptyList(), Wif2.readDraft(file.readText()).diagnostics(), file.name)
         }
     }
 

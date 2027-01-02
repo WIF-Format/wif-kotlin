@@ -1,11 +1,9 @@
 package org.wifformat.wif2
 
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
-class ThreadsTest {
+class DraftCheckTest {
     private val a = colors("a")
     private val straight = listOf(ThreadingEntry.Ends(listOf(1, 2, 3, 4)))
     private val twill = treadles(1, 2, 3, 4)
@@ -34,120 +32,13 @@ class ThreadsTest {
         pickups = pickups,
     )
 
-    private fun Draft.picks() = picks(weft.pieces[0])
-    private fun List<Pick>.colors() = joinToString("") { it.yarns.joinToString("+") }
-    private fun List<Pick>.treadles() = joinToString("") { (it.shedding as Shedding.Treadles).treadles.joinToString("+") }
-    private fun BooleanArray.show() = joinToString("") { if (it) "x" else "." }
-    private fun Draft.sheds() = raisedEnds(weft.pieces[0]).map { it.show() }
     private fun errors(draft: Draft) = draft.diagnostics().filter { it.severity == Wif2Diagnostic.Severity.ERROR }.map { "${it.path}: ${it.message}" }
-
-    @Test
-    fun writesOutRepeatsInsideRepeatsAndBlocks() {
-        val ends = draft(
-            section(twill, a),
-            threading = listOf(
-                ThreadingEntry.Repeat(2, listOf(ThreadingEntry.Block("A"), ThreadingEntry.Repeat(2, listOf(ThreadingEntry.Ends(listOf(4)))))),
-                ThreadingEntry.MultiShaftEnd(listOf(1, 3)),
-            ),
-            blocks = Blocks(threading = mapOf("A" to listOf(ThreadingEntry.Ends(listOf(1, 2))))),
-        ).warpEnds()
-        assertEquals(listOf(listOf(1), listOf(2), listOf(4), listOf(4), listOf(1), listOf(2), listOf(4), listOf(4), listOf(1, 3)), ends.map { it.shafts })
-    }
-
-    @Test
-    fun theShorterListStartsOver() {
-        val ends = draft(section(twill, a), warpColors = colors("a", "b")).warpEnds()
-        assertEquals("abab", ends.joinToString("") { it.yarns.single() })
-        val picks = draft(section(treadles(1, 2), colors("a", "b", "c", "a"))).picks()
-        assertEquals("1212", picks.treadles())
-        assertEquals("abca", picks.colors())
-    }
+    private fun heddle(vararg places: HeddlePlace) = ThreadingEntry.HeddleEnds(places.map { listOf(it) })
 
     @Test
     fun warnsWhenTheListsDoNotComeOutEven() {
         val draft = draft(section(twill, colors("a", "b", "c")))
         assertEquals(listOf("WARNING: The picks (4) and the color order (3) do not come out even (weft.pieces[0].sections[0])"), draft.diagnostics().map { it.toString() })
-        assertEquals("abca", draft.picks().colors())
-    }
-
-    @Test
-    fun aLengthEndsWithAFullRepeat() {
-        fun count(length: Double, sett: Double) = draft(section(twill, colors("a", "b", "c"), length = length), sett = sett).also { assertEquals(emptyList(), it.diagnostics()) }.picks().size
-        assertEquals(20, count(2.0, 10.0))
-        assertEquals(24, count(2.2, 10.0), "5.5 repeats round up")
-        assertEquals(20, count(2.1, 10.0))
-        assertEquals(4, count(0.1, 10.0), "never less than one repeat")
-        assertEquals(8, count(0.6, 9.999999999999998), "1.5 repeats, but for a rounding error")
-    }
-
-    @Test
-    fun threadsAndSectionsCanHaveTheirOwnSett() {
-        val crammed = listOf(ColorEntry.Threads(listOf("a"), count = 2), ColorEntry.Threads(listOf("b"), count = 2, sett = 40.0))
-        val hem = section(twill, a, length = 2.0, tabby = Tabby(twill, a)).copy(sett = 24.0)
-        val draft = draft(hem, section(twill, crammed, length = 2.0), warpColors = crammed, sett = 20.0)
-        assertEquals(emptyList(), draft.diagnostics())
-        assertEquals(listOf(null, null, 40.0, 40.0), draft.warpEnds().map { it.sett })
-        val (inHem, inBody) = draft.picks().partition { it.section == 0 }
-        assertEquals(48, inHem.size)
-        assertEquals(setOf<Double?>(24.0), inHem.map { it.sett }.toSet())
-        assertEquals(40, inBody.size)
-        assertEquals(listOf(null, null, 40.0, 40.0), inBody.take(4).map { it.sett })
-        assertEquals(listOf("weft.pieces[0].sections[0].sett: It is -0.5; it must be more than 0"), errors(draft(hem.copy(sett = -0.5))))
-    }
-
-    @Test
-    fun eachSectionStartsAgain() {
-        val picks = draft(section(treadles(1, 2), colors("a", "b"), length = 0.7), section(treadles(3), a), sett = 10.0).picks()
-        assertEquals("ababababa", picks.colors())
-        assertEquals("121212123", picks.treadles())
-        assertEquals(listOf(0, 1), picks.map { it.section }.distinct())
-    }
-
-    @Test
-    fun tabbyPicksTakeTurns() {
-        val section = section(treadles(1, 2, 3), a, tabby = Tabby(treadles(4, 3), colors("b")))
-        val after = draft(section).picks()
-        assertEquals("142334", after.treadles())
-        assertEquals("ababab", after.colors())
-        assertEquals(listOf(false, true, false, true, false, true), after.map { it.isTabby })
-        assertEquals("413243", draft(section.copy(tabby = section.tabby!!.copy(first = true))).picks().treadles())
-        assertEquals(12, draft(section.copy(length = 1.0), sett = 12.0).picks().size, "tabby counts toward the length")
-    }
-
-    @Test
-    fun aRisingShedRaisesTheTiedShaftsAndASinkingShedTheOthers() {
-        assertEquals(listOf("xx..", ".xx.", "..xx", "x..x"), draft(section(twill, a)).sheds())
-        assertEquals(listOf("..xx"), draft(section(treadles(1), a), loom = Loom.Shaft(4, shed = Shed.SINKING)).sheds())
-        assertEquals(listOf("x.x.", "...."), draft(section(listOf(PickEntry.Lift(listOf(listOf(1, 3), emptyList()))), a)).sheds())
-    }
-
-    private fun heddle(vararg places: HeddlePlace) = ThreadingEntry.HeddleEnds(places.map { listOf(it) })
-
-    @Test
-    fun aRigidHeddleRaisesHolesAndLowersThem() {
-        val up = listOf(HeddlePosition.UP)
-        val down = listOf(HeddlePosition.DOWN)
-        val neutral = listOf(HeddlePosition.NEUTRAL)
-        val draft = draft(
-            section(listOf(PickEntry.Heddles(listOf(up, down, neutral)), PickEntry.Heddles(listOf(neutral, up), "P")), a),
-            loom = Loom.RigidHeddle(),
-            threading = listOf(ThreadingEntry.Repeat(3, listOf(heddle(HeddlePlace.SLOT, HeddlePlace.HOLE)))),
-            pickups = mapOf("P" to listOf(PickupEntry.Slots(listOf(StickSide.OVER, StickSide.UNDER)))),
-        )
-        assertEquals(emptyList(), draft.diagnostics())
-        assertEquals(listOf(".x.x.x", "x.x.x.", "......", "x...x.", "xx.xxx"), draft.sheds())
-    }
-
-    @Test
-    fun withTwoHeddlesOnlyTheRaisedOneCounts() {
-        val (hole, slot) = HeddlePlace.HOLE to HeddlePlace.SLOT
-        val (up, down) = HeddlePosition.UP to HeddlePosition.DOWN
-        val draft = draft(
-            section(listOf(PickEntry.Heddles(listOf(listOf(up, down), listOf(down, down), listOf(up, up)))), a),
-            loom = Loom.RigidHeddle(2),
-            threading = listOf(ThreadingEntry.HeddleEnds(listOf(listOf(hole, slot), listOf(slot, hole), listOf(slot, slot)))),
-        )
-        assertEquals(listOf("x..", "..x", "xx."), draft.sheds())
     }
 
     @Test
@@ -165,8 +56,6 @@ class ThreadsTest {
             ),
             errors(draft),
         )
-        assertFailsWith<Wif2Exception> { draft.warpEnds() }
-        assertFailsWith<Wif2Exception> { draft.picks() }
     }
 
     @Test
@@ -192,7 +81,6 @@ class ThreadsTest {
             listOf("blocks.threading.A[0]: A block cannot have another block in it", "blocks.threading.B[0]: A block cannot have another block in it"),
             errors(draft),
         )
-        assertFailsWith<Wif2Exception> { draft.warpEnds() }
     }
 
     @Test
@@ -207,27 +95,25 @@ class ThreadsTest {
     fun aHugeDraftIsAnErrorAndNotACrash() {
         fun ends(outer: Int, inner: Int) =
             draft(section(twill, a), threading = listOf(ThreadingEntry.Repeat(outer, listOf(ThreadingEntry.Repeat(inner, straight)))))
-        assertEquals(100_000, ends(250, 100).warpEnds().size)
+        assertEquals(emptyList(), errors(ends(250, 100)))
         assertEquals(listOf("warp: There are more than 100,000 ends or picks"), errors(ends(251, 100)))
-        assertFailsWith<Wif2Exception> { ends(10_000, 10_000).warpEnds() }
+        assertEquals(1, errors(ends(10_000, 10_000)).size)
+        assertEquals(listOf("warp: There are more than 100,000 ends or picks"), errors(draft(section(twill, a), warpColors = listOf(ColorEntry.Repeat(10_000, colors("a", "b", "c", "a", "b", "c", "a", "b", "c", "a", "b"))))))
 
         fun picks(vararg lengths: Double) = draft(*lengths.map { section(twill, a, length = it) }.toTypedArray(), sett = 10.0)
-        assertEquals(100_000, picks(5_000.0, 5_000.0).picks().size)
+        assertEquals(emptyList(), errors(picks(5_000.0, 5_000.0)))
         assertEquals(listOf("weft.pieces[0]: There are more than 100,000 ends or picks"), errors(picks(5_000.0, 5_001.0)))
-        assertFailsWith<Wif2Exception> { picks(1e300).picks() }
+        assertEquals(1, errors(picks(1e300)).size)
     }
 
     @Test
-    fun markersAndFloatingSelvedgesDoNotChangeTheCloth() {
+    fun markersAndFloatingSelvedgesAreKept() {
         val edge = ThreadingEntry.FloatingSelvedge("b")
-        val plain = draft(section(twill, a), threading = straight + straight)
         val marked = draft(
             section(twill + PickEntry.Marker("center") + twill, a),
             threading = listOf(edge) + straight + ThreadingEntry.Marker() + straight + edge,
         )
         assertEquals(emptyList(), marked.diagnostics())
-        assertEquals(plain.warpEnds(), marked.warpEnds())
-        assertEquals(8, marked.picks().size)
         val saved = Wif2.readDraft(Wif2.write(marked))
         assertEquals(marked.warp, saved.warp)
         assertEquals(marked.weft, saved.weft)
@@ -255,15 +141,13 @@ class ThreadsTest {
             listOf("WARNING: Treadle 2 is pressed, but it is not tied to any shaft (weft.pieces[0].sections[0].picks[0])"),
             pressed.diagnostics().map { it.toString() },
         )
-        assertEquals(listOf("xx..", "...."), pressed.sheds())
     }
 
     @Test
-    fun theSpaceBetweenPiecesHasNoPicks() {
+    fun theSpaceBetweenPiecesCannotBeLessThanZero() {
         val draft = draft(section(twill, a))
         fun spaced(space: Double) = draft.copy(weft = draft.weft.copy(spaceBetween = space))
         assertEquals(emptyList(), spaced(2.0).diagnostics())
-        assertEquals(draft.picks(), spaced(2.0).picks())
         assertEquals(2.0, Wif2.readDraft(Wif2.write(spaced(2.0))).weft.spaceBetween)
         assertEquals(listOf("weft.spaceBetween: It is -0.5; it cannot be less than 0"), errors(spaced(-0.5)))
     }
@@ -274,13 +158,29 @@ class ThreadsTest {
         assertEquals(listOf("warp.threading: There are no ends on the shafts or heddles"), errors(draft(section(twill, a), threading = listOf(ThreadingEntry.Marker()))))
         assertEquals(listOf("weft.pieces[0].sections[0].picks: There are no picks"), errors(draft(section(marker, a))))
         assertEquals(listOf("weft.pieces[0].sections[0].tabby.picks: There are no picks"), errors(draft(section(twill, a, tabby = Tabby(marker, a)))))
-        assertFailsWith<Wif2Exception> { draft(section(marker, a)).picks() }
     }
 
     @Test
-    fun picksWithTheSameShedShareIt() {
-        val raised = draft(section(treadles(1, 2, 1), a)).let { it.raisedEnds(it.weft.pieces[0]) }
-        assertContentEquals(raised[0], raised[2])
-        assertEquals(true, raised[0] === raised[2])
+    fun checksTheSettOfASection() {
+        val hem = section(twill, a, length = 2.0, tabby = Tabby(twill, a)).copy(sett = 24.0)
+        assertEquals(emptyList(), draft(hem).diagnostics())
+        assertEquals(listOf("weft.pieces[0].sections[0].sett: It is -0.5; it must be more than 0"), errors(draft(hem.copy(sett = -0.5))))
+    }
+
+    @Test
+    fun withALengthTheColorsDoNotHaveToComeOutEven() {
+        assertEquals(emptyList(), draft(section(twill, colors("a", "b", "c"), length = 2.0), sett = 10.0).diagnostics())
+    }
+
+    @Test
+    fun checksARigidHeddleDraft() {
+        fun draft(vararg positions: HeddlePosition) = draft(
+            section(listOf(PickEntry.Heddles(listOf(positions.toList()), "P")), a),
+            loom = Loom.RigidHeddle(),
+            threading = listOf(ThreadingEntry.Repeat(3, listOf(heddle(HeddlePlace.SLOT, HeddlePlace.HOLE)))),
+            pickups = mapOf("P" to listOf(PickupEntry.Slots(listOf(StickSide.OVER, StickSide.UNDER)))),
+        )
+        assertEquals(emptyList(), draft(HeddlePosition.UP).diagnostics())
+        assertEquals(1, errors(draft(HeddlePosition.UP, HeddlePosition.DOWN)).size)
     }
 }

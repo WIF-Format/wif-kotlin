@@ -87,7 +87,7 @@ class Wif2Test {
     }
 
     @Test
-    fun readsALaterVersionWithTheSameFirstNumber() {
+    fun readsALaterVersionWithTheSameMajorVersionNumber() {
         for (version in listOf("2.1", "2.10")) {
             val draft = Wif2.readDraft(text.replaceFirst("\"wif\": \"2.0\",", "\"wif\": \"$version\", \"weaveType\": \"sparkly\","))
             assertEquals(version, draft.wif)
@@ -96,10 +96,16 @@ class Wif2Test {
         }
     }
 
+    /** What the reader says when the file has [version], which is JSON, as its version. */
+    private fun withVersion(version: String) = message(text.replace("\"wif\": \"2.0\"", "\"wif\": $version"))
+
     @Test
-    fun saysWhenAFileNeedsANewerProgram() {
-        assertTrue("newer version of this program" in message(text.replace("\"2.0\"", "\"3.1\"")))
-        assertTrue("newer" !in message(text.replace("\"2.0\"", "\"1.1\"")))
+    fun saysWhatIsWrongWithTheVersion() {
+        assertTrue("has no" in message("{}"))
+        for (version in listOf("null")) assertTrue("has no" in withVersion(version), version)
+        for (version in listOf("2", "\"\"", "\"x\"", "[2]", "{}")) assertTrue("should be text" in withVersion(version), version)
+        for (version in listOf("\"1.1\"")) assertTrue("older version" in withVersion(version), version)
+        for (version in listOf("\"3.0\"", "\"20.0\"")) assertTrue("newer version of this program" in withVersion(version), version)
     }
 
     @Test
@@ -122,9 +128,6 @@ class Wif2Test {
     @Test
     fun saysWhenItIsNotADraft() {
         assertTrue("\"wif\"" in message("{}"))
-        for (version in listOf("\"3.0\"", "\"1.1\"", "\"20.0\"", "\"\"", "\"x\"", "2", "null")) {
-            assertTrue(version in message(text.replace("\"wif\": \"2.0\"", "\"wif\": $version")), version)
-        }
         for (bad in listOf("", "[]", "null", "[WIF]\r\nVersion=1.1", "{ \"wif\": \"2.0\" }", text.dropLast(5), text.replace("[1, 3], []", "[1, \"x\"]"))) message(bad)
     }
 

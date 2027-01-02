@@ -1,4 +1,4 @@
-package org.wifformat.wif2
+package org.wifformat.json
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -14,7 +14,8 @@ import kotlinx.serialization.encoding.Encoder
  * Use it only where the cloth is woven the same whatever the word is. An unknown unit or shed must stop the
  * reader, because the cloth would come out wrong.
  */
-internal open class WordOrUnknown<T : Enum<T>>(
+@InternalWifApi
+public abstract class WordOrUnknown<T : Enum<T>>(
     words: KSerializer<T>,
     private val values: List<T>,
     private val unknown: T,
@@ -30,6 +31,3 @@ internal open class WordOrUnknown<T : Enum<T>>(
 
     override fun serialize(encoder: Encoder, value: T): Unit = encoder.encodeString(names[value.ordinal])
 }
-
-internal object WeaveTypeOrUnknown :
-    WordOrUnknown<WeaveType>(WeaveType.serializer(), WeaveType.entries, WeaveType.UNKNOWN)
