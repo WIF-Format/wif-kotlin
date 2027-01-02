@@ -33,9 +33,9 @@
       { "type": "heddle-ends", "through": [["slot"]] }
     ],
     "colorOrder": [
-      { "type": "threads", "yarns": ["gray"], "count": 30 },
-      { "type": "threads", "yarns": ["rose"], "count": 41 },
-      { "type": "threads", "yarns": ["gray"], "count": 30 }
+      { "type": "threads", "yarn": "gray", "count": 30 },
+      { "type": "threads", "yarn": "rose", "count": 41 },
+      { "type": "threads", "yarn": "gray", "count": 30 }
     ]
   },
   "pickups": { "A": [{ "type": "slots", "stick": ["over", "under"] }] },
@@ -48,7 +48,7 @@
           {
             "name": "plain end",
             "picks": [{ "type": "heddles", "picks": [["up"], ["down"]] }],
-            "colorOrder": [{ "type": "threads", "yarns": ["gray"] }],
+            "colorOrder": [{ "type": "threads", "yarn": "gray" }],
             "length": 5
           },
           {
@@ -58,13 +58,13 @@
               { "type": "heddles", "pickup": "A", "picks": [["up"]] },
               { "type": "heddles", "picks": [["down"], ["up"]] }
             ],
-            "colorOrder": [{ "type": "threads", "yarns": ["gray"] }],
+            "colorOrder": [{ "type": "threads", "yarn": "gray" }],
             "length": 160
           },
           {
             "name": "plain end",
             "picks": [{ "type": "heddles", "picks": [["down"], ["up"]] }],
-            "colorOrder": [{ "type": "threads", "yarns": ["gray"] }],
+            "colorOrder": [{ "type": "threads", "yarn": "gray" }],
             "length": 5
           }
         ]

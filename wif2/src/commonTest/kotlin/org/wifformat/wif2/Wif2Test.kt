@@ -25,11 +25,11 @@ class Wif2Test {
               { "type": "repeat", "times": 3, "label": "border", "of": [ { "type": "ends", "shafts": [1, 2] } ] },
               { "type": "multi-shaft-end", "shafts": [1, 3] }
             ],
-            "colorOrder": [ { "type": "threads", "yarns": ["navy"], "count": 7 } ]
+            "colorOrder": [ { "type": "threads", "yarn": "navy", "count": 7 } ]
           },
           "weft": { "pieces": [ { "sections": [ {
             "picks": [ { "type": "lift", "picks": [[1, 3], []] } ],
-            "colorOrder": [ { "type": "threads", "yarns": ["navy"] } ]
+            "colorOrder": [ { "type": "threads", "yarn": "navy" } ]
           } ] } ] },
           "extensions": { "mine": { "zoom": 2 }, "theirs": { "zoom": 3 } }
         }

@@ -107,13 +107,18 @@ public enum class Shed {
     @SerialName("sinking") SINKING,
 }
 
-/** A yarn in one color. */
+/** A yarn in one color, or two or more strands held together as one thread. */
 @Serializable
 public data class Yarn(
     /** What stands for the yarn in a chart. */
     val letter: String? = null,
-    /** The color on screen, as `#rrggbb`. */
+    /** The color on screen, as `#rrggbb`. For strands held together, it is the color that stands for them. */
     val color: String? = null,
+    /**
+     * Only for strands that are held together as one thread: the id of the yarn of each. A yarn that is used doubled
+     * is there twice. These yarns have no strands of their own.
+     */
+    val strands: List<String>? = null,
     val colorName: String? = null,
     val colorNumber: String? = null,
     val maker: String? = null,
@@ -178,10 +183,13 @@ public sealed interface ThreadingEntry {
     @SerialName("floating-selvedge")
     public data class FloatingSelvedge(val yarn: String) : ThreadingEntry
 
-    /** A mark that the weaver left, such as between two groups of ends. It is not a thread. */
+    /**
+     * A mark that the weaver left, such as between two groups of ends. It is not a thread, so it has no yarn.
+     * [color] is the color to show it in, as `#rrggbb`.
+     */
     @Serializable
     @SerialName("marker")
-    public data class Marker(val label: String? = null) : ThreadingEntry
+    public data class Marker(val label: String? = null, val color: String? = null) : ThreadingEntry
 
     /** A block from [Blocks.threading]. */
     @Serializable
@@ -202,13 +210,12 @@ public enum class HeddlePlace {
 @Serializable
 public sealed interface ColorEntry {
     /**
-     * [count] threads in a row, each made of [yarns]: usually one, the same one twice if it is used
-     * doubled, or different ones that are held together. They have their own [sett] if they are closer together
-     * or farther apart than the rest.
+     * [count] threads in a row of the same [yarn], which is an id. They have their own [sett] if they are closer
+     * together or farther apart than the rest.
      */
     @Serializable
     @SerialName("threads")
-    public data class Threads(val yarns: List<String>, val count: Int = 1, val sett: Double? = null) : ColorEntry
+    public data class Threads(val yarn: String, val count: Int = 1, val sett: Double? = null) : ColorEntry
 
     @Serializable
     @SerialName("repeat")
@@ -232,10 +239,10 @@ public sealed interface PickEntry {
     @SerialName("heddles")
     public data class Heddles(val picks: List<List<HeddlePosition>>, val pickup: String? = null) : PickEntry
 
-    /** A mark that the weaver left. It is not a pick. */
+    /** A mark that the weaver left. It is not a pick, so it has no yarn. [color] is the color to show it in, as `#rrggbb`. */
     @Serializable
     @SerialName("marker")
-    public data class Marker(val label: String? = null) : PickEntry
+    public data class Marker(val label: String? = null, val color: String? = null) : PickEntry
 
     /** A block from [Blocks.weaving]. */
     @Serializable

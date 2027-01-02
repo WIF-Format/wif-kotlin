@@ -16,8 +16,8 @@
       { "type": "ends", "shafts": [3, 2] }
     ],
     "colorOrder": [
-      { "type": "threads", "yarns": ["navy"], "count": 3 },
-      { "type": "threads", "yarns": ["gold"], "count": 2 }
+      { "type": "threads", "yarn": "navy", "count": 3 },
+      { "type": "threads", "yarn": "gold", "count": 2 }
     ]
   },
   "tieup": [ [1, 2], [2, 3], [3, 4], [1, 4] ],
@@ -28,8 +28,8 @@
         { "length": 0.5,
           "picks": [ { "type": "treadles", "picks": [[1], [2], [3], [4]] } ],
           "colorOrder": [
-            { "type": "threads", "yarns": ["white"], "count": 4 },
-            { "type": "threads", "yarns": ["red"], "count": 4 }
+            { "type": "threads", "yarn": "white", "count": 4 },
+            { "type": "threads", "yarn": "red", "count": 4 }
           ] }
       ] }
     ]
