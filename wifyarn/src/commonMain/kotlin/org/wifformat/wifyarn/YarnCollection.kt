@@ -13,8 +13,8 @@ import kotlinx.serialization.json.JsonObject
 public data class YarnCollection(
     /** The address of the schema that the file named. [WifYarn.write] always writes its own. */
     @SerialName("\$schema") val schema: String? = null,
-    /** The version of the format. [WifYarn.write] always writes its own. */
-    @Required val wifYarns: Int = WifYarn.VERSION,
+    /** The version of the format, such as `1.0`. [WifYarn.write] always writes its own. */
+    @Required val wifYarns: String = WifYarn.VERSION,
     val title: String? = null,
     val publisher: Publisher? = null,
     /** The date of this edition, as `YYYY-MM-DD`. */
@@ -58,7 +58,7 @@ public data class YarnColor(
     val number: String? = null,
     /** The color on screen, as `#rrggbb`. */
     val color: String? = null,
-    val basis: ColorBasis? = null,
+    @Serializable(with = ColorBasisOrUnknown::class) val basis: ColorBasis? = null,
     /** The same for every color that the mill sells as the same color, in any of its lists. */
     val dye: String? = null,
     val discontinued: Boolean = false,
@@ -72,6 +72,7 @@ public enum class ColorBasis {
     @SerialName("from-mill") FROM_MILL,
     @SerialName("matched-to-card") MATCHED_TO_CARD,
     @SerialName("from-photo") FROM_PHOTO,
+    /** Nobody knows, or the file has a word that this library does not know. */
     @SerialName("unknown") UNKNOWN,
 }
 
@@ -117,7 +118,11 @@ public object Crafts {
 
 /** What a size means: 8/2 cotton is [size] 8 and [plies] 2 in the cotton count. */
 @Serializable
-public data class YarnCount(val system: CountSystem, val size: Double, val plies: Int = 1)
+public data class YarnCount(
+    @Serializable(with = CountSystemOrUnknown::class) val system: CountSystem,
+    val size: Double,
+    val plies: Int = 1,
+)
 
 @Serializable
 public enum class CountSystem {
@@ -126,10 +131,12 @@ public enum class CountSystem {
     @SerialName("worsted") WORSTED,
     @SerialName("woolen-run") WOOLEN_RUN,
     @SerialName("metric") METRIC,
+    /** A word that this library does not know, from a later version of the format. Show [CollectionYarn.size]. */
+    @SerialName("unknown") UNKNOWN,
 }
 
 @Serializable
-public data class ScreenColor(val color: String, val basis: ColorBasis? = null)
+public data class ScreenColor(val color: String, @Serializable(with = ColorBasisOrUnknown::class) val basis: ColorBasis? = null)
 
 /** A sett that the mill suggests, in ends per inch or per centimeter. `UpTo` is the top of a range. */
 @Serializable

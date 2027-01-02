@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.wif-format.org/v2/wif2.schema.json",
-  "wif": 2,
+  "wif": "2.0",
   "title": "Pick-up Scarf",
   "author": "Sample",
   "structure": "Plain weave with warp floats",

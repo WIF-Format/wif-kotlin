@@ -38,20 +38,33 @@ class WifYarnTest {
     fun writesItsOwnSchemaAndVersionWhateverTheCollectionHas() {
         val other = WifYarn.read(text.replace(WifYarn.SCHEMA, "https://example.com/old.json"))
         assertEquals("https://example.com/old.json", other.schema)
-        assertEquals(text, WifYarn.write(other.copy(wifYarns = 3)))
+        assertEquals(text, WifYarn.write(other.copy(wifYarns = "3.0")))
     }
 
     @Test
     fun writesTheVersionAndTheFieldsInOrder() {
         val root = Json.parseToJsonElement(text) as JsonObject
         assertEquals(listOf("\$schema", "wifYarns", "title", "mills", "colorLists"), root.keys.toList())
-        assertEquals(JsonPrimitive(1), root["wifYarns"])
+        assertEquals(JsonPrimitive("1.0"), root["wifYarns"])
     }
 
     @Test
     fun ignoresAFieldItDoesNotKnowAndAByteOrderMark() {
         val changed = "\uFEFF" + text.replaceFirst("\"title\":", "\"sparkles\": [1, { \"a\": 2 }], \"title\":")
         assertEquals(WifYarn.read(text), WifYarn.read(changed))
+    }
+
+    @Test
+    fun readsALaterVersionWithWordsItDoesNotKnow() {
+        val later = text.replace("\"1.0\"", "\"1.1\"").replace("\"from-photo\"", "\"from-memory\"").replace("\"cotton\"", "\"silk\"")
+        val read = WifYarn.read(later)
+        assertEquals("1.1", read.wifYarns)
+        val list = read.colorLists[0]
+        assertEquals(ColorBasis.UNKNOWN, list.colors[0].basis)
+        assertEquals(CountSystem.UNKNOWN, list.yarns[0].count?.system)
+        val written = WifYarn.read(WifYarn.write(read))
+        assertEquals("1.0", written.wifYarns)
+        assertEquals(null, written.colorLists[0].yarns[0].count)
     }
 
     @Test
@@ -64,10 +77,12 @@ class WifYarnTest {
 
     @Test
     fun saysWhenItIsNotAYarnCollection() {
-        assertTrue("\"wifYarns\"" in message("{ \"wif\": 2 }"))
-        assertTrue("2" in message(text.replace("\"wifYarns\": 1", "\"wifYarns\": 2")))
-        for (bad in listOf("", "[]", "null", "{ \"wifYarns\": 1 }", text.dropLast(5))) message(bad)
-        assertTrue("too many brackets" in message("{ \"wifYarns\": 1, \"x\": " + "[".repeat(100_000)))
+        assertTrue("\"wifYarns\"" in message("{ \"wif\": \"2.0\" }"))
+        for (version in listOf("\"2.0\"", "\"10.0\"", "\"\"", "1")) {
+            assertTrue(version in message(text.replace("\"wifYarns\": \"1.0\"", "\"wifYarns\": $version")), version)
+        }
+        for (bad in listOf("", "[]", "null", "{ \"wifYarns\": \"1.0\" }", text.dropLast(5))) message(bad)
+        assertTrue("too many brackets" in message("{ \"wifYarns\": \"1.0\", \"x\": " + "[".repeat(100_000)))
     }
 }
 

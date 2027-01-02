@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.wif-format.org/v2/wif2.schema.json",
-  "wif": 2,
+  "wif": "2.0",
   "title": "Rigid heddle plaid",
   "created": "2026-08-30",
   "source": { "program": "WIF 2 example", "version": "0.2" },

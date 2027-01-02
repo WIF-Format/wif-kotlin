@@ -19,8 +19,8 @@ import kotlinx.serialization.json.JsonObject
 public data class Draft(
     /** The address of the schema that the file named. [Wif2.write] always writes its own. */
     @SerialName("\$schema") val schema: String? = null,
-    /** The version of the format. [Wif2.write] always writes its own. */
-    @Required val wif: Int = Wif2.VERSION,
+    /** The version of the format, such as `2.0`. [Wif2.write] always writes its own. */
+    @Required val wif: String = Wif2.VERSION,
     val title: String? = null,
     val author: String? = null,
     /** The date the draft was made, as `YYYY-MM-DD`. */
@@ -30,7 +30,9 @@ public data class Draft(
     val rights: String? = null,
     val basedOn: String? = null,
     val structure: String? = null,
-    @EncodeDefault val weaveType: WeaveType = WeaveType.BALANCED,
+    @EncodeDefault
+    @Serializable(with = WeaveTypeOrUnknown::class)
+    val weaveType: WeaveType = WeaveType.BALANCED,
     val notes: String? = null,
     /** The unit of every length and sett in the draft. */
     @EncodeDefault val units: LengthUnit = LengthUnit.INCH,
@@ -66,6 +68,8 @@ public enum class WeaveType {
     @SerialName("double-weave") DOUBLE_WEAVE,
     /** Double weave with the layers joined along one edge, so that it opens out to twice the width of the loom. */
     @SerialName("double-width") DOUBLE_WIDTH,
+    /** A word that this library does not know, from a later version of the format. Draw it as [BALANCED]. */
+    @SerialName("unknown") UNKNOWN,
 }
 
 @Serializable
