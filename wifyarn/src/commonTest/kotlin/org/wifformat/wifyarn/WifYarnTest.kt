@@ -48,6 +48,14 @@ class WifYarnTest {
     }
 
     @Test
+    fun keepsACraftItDoesNotKnow() {
+        val list = collection.colorLists[0]
+        val yarn = list.yarns[0].copy(crafts = listOf(Crafts.WEAVING, "rug-hooking"), setts = listOf(SuggestedSett(endsPerCentimeter = 8.0)))
+        val changed = collection.copy(colorLists = listOf(list.copy(yarns = listOf(yarn))))
+        assertEquals(yarn, WifYarn.read(WifYarn.write(changed)).colorLists[0].yarns[0])
+    }
+
+    @Test
     fun saysWhenItIsNotAYarnCollection() {
         assertTrue("\"wifYarns\"" in message("{ \"wif\": 2 }"))
         assertTrue("2" in message(text.replace("\"wifYarns\": 1", "\"wifYarns\": 2")))

@@ -95,10 +95,24 @@ public data class CollectionYarn(
     val screenColors: Map<String, ScreenColor> = emptyMap(),
     /** By color id: what to order by, where that is not the color number. */
     val orderCodes: Map<String, String> = emptyMap(),
+    /** What it is sold for, such as [Crafts.WEAVING]. It can have other words too. Empty if nobody has said. */
+    val crafts: List<String> = emptyList(),
     val setts: List<SuggestedSett> = emptyList(),
     val putUps: List<PutUp> = emptyList(),
     val notes: String? = null,
 )
+
+/**
+ * The usual words for [CollectionYarn.crafts]. This is not an enum, because a file can have a craft that is not
+ * here, and it must still be possible to read it.
+ */
+public object Crafts {
+    public const val WEAVING: String = "weaving"
+    public const val KNITTING: String = "knitting"
+    public const val CROCHET: String = "crochet"
+    public const val EMBROIDERY: String = "embroidery"
+    public const val SPINNING: String = "spinning"
+}
 
 /** What a size means: 8/2 cotton is [size] 8 and [plies] 2 in the cotton count. */
 @Serializable
@@ -116,10 +130,13 @@ public enum class CountSystem {
 @Serializable
 public data class ScreenColor(val color: String, val basis: ColorBasis? = null)
 
+/** A sett that the mill suggests, in ends per inch or per centimeter. `UpTo` is the top of a range. */
 @Serializable
 public data class SuggestedSett(
-    val endsPerInch: Double,
+    val endsPerInch: Double? = null,
     val endsPerInchUpTo: Double? = null,
+    val endsPerCentimeter: Double? = null,
+    val endsPerCentimeterUpTo: Double? = null,
     val structure: String? = null,
 )
 

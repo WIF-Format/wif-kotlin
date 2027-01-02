@@ -1,5 +1,5 @@
 {
-  "$schema": "https://wif-format.org/schema/wif2.schema.json",
+  "$schema": "https://developer.wif-format.org/v2/wif2.schema.json",
   "wif": 2,
   "title": "Point twill sample",
   "author": "Sample",

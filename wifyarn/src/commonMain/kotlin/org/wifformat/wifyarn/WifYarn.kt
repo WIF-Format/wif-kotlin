@@ -16,7 +16,7 @@ import kotlinx.serialization.json.intOrNull
 public object WifYarn {
     public const val VERSION: Int = 1
 
-    public const val SCHEMA: String = "https://wif-format.org/schema/yarns/v1/wifyarn.schema.json"
+    public const val SCHEMA: String = "https://developer.wif-format.org/yarns/v1/wifyarn.schema.json"
 
     /** Ignores fields it does not know, as the guide asks. */
     private val json = Json {

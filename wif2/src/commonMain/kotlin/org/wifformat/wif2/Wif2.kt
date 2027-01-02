@@ -16,7 +16,7 @@ import kotlinx.serialization.json.intOrNull
 public object Wif2 {
     public const val VERSION: Int = 2
 
-    public const val DRAFT_SCHEMA: String = "https://wif-format.org/schema/wif2.schema.json"
+    public const val DRAFT_SCHEMA: String = "https://developer.wif-format.org/v2/wif2.schema.json"
 
     /** Ignores fields it does not know, as the guide asks, but not a `type` it does not know. */
     private val json = Json {
