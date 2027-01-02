@@ -112,7 +112,10 @@ public enum class Shed {
 public data class Yarn(
     /** What stands for the yarn in a chart. */
     val letter: String? = null,
-    /** The color on screen, as `#rrggbb`. For strands held together, it is the color that stands for them. */
+    /**
+     * The color on screen, as `#rrggbb`. For strands held together, it is the color that stands for them. `null` if
+     * the weaver is to choose it: then show the yarn in an example color, different from the other yarns.
+     */
     val color: String? = null,
     /**
      * Only for strands that are held together as one thread: the id of the yarn of each. A yarn that is used doubled
