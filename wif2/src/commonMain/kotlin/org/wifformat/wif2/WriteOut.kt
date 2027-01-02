@@ -22,8 +22,8 @@ internal const val MOST_THREADS: Int = 100_000
 /** Where one end goes: on these shafts, or through these places in the heddles of a rigid-heddle loom. */
 internal data class EndPlace(val shafts: List<Int> = emptyList(), val through: List<HeddlePlace> = emptyList())
 
-/** The yarns that one end or pick is made of, and its spacing if it has its own. */
-internal data class ThreadColor(val yarns: List<String>, val spacing: Double?)
+/** The yarns that one end or pick is made of, and its sett if it has its own. */
+internal data class ThreadColor(val yarns: List<String>, val sett: Double?)
 
 /**
  * The threading: where each end goes, in order. An end is one thread of the warp.
@@ -35,15 +35,16 @@ internal fun Draft.writeOutThreading(entries: List<ThreadingEntry>): List<EndPla
     for (entry in entries) {
         when (entry) {
             is ThreadingEntry.Ends -> {
-                for (shaft in entry.shafts) {
-                    // 0 stands for an end that is on no shaft.
-                    ends.add(EndPlace(shafts = if (shaft == 0) emptyList() else listOf(shaft)))
-                }
+                for (shaft in entry.shafts) ends.add(EndPlace(shafts = listOf(shaft)))
             }
             is ThreadingEntry.MultiShaftEnd -> ends.add(EndPlace(shafts = entry.shafts))
             is ThreadingEntry.HeddleEnds -> {
                 for (places in entry.through) ends.add(EndPlace(through = places))
             }
+            // A floating selvedge is a thread, but it does not go through a heddle. It is not part of the pattern.
+            is ThreadingEntry.FloatingSelvedge -> {}
+            // A marker is a note to the weaver, and not a thread.
+            is ThreadingEntry.Marker -> {}
             is ThreadingEntry.Block -> ends.addTimes(1, writeOutThreading(threadingBlock(entry.name)))
             is ThreadingEntry.Repeat -> ends.addTimes(entry.times, writeOutThreading(entry.of))
         }
@@ -59,6 +60,8 @@ internal fun Draft.writeOutPicks(entries: List<PickEntry>): List<Shedding> {
             is PickEntry.Treadles -> for (treadles in entry.picks) picks.add(Shedding.Treadles(treadles))
             is PickEntry.Lift -> for (shafts in entry.picks) picks.add(Shedding.Lift(shafts))
             is PickEntry.Heddles -> for (positions in entry.picks) picks.add(Shedding.Heddles(positions, entry.pickup))
+            // A marker is a note to the weaver, and not a pick.
+            is PickEntry.Marker -> {}
             is PickEntry.Block -> picks.addTimes(1, writeOutPicks(weavingBlock(entry.name)))
             is PickEntry.Repeat -> picks.addTimes(entry.times, writeOutPicks(entry.of))
         }
@@ -71,7 +74,7 @@ internal fun writeOutColors(entries: List<ColorEntry>): List<ThreadColor> {
     val threads = ArrayList<ThreadColor>()
     for (entry in entries) {
         when (entry) {
-            is ColorEntry.Threads -> threads.addTimes(entry.count, listOf(ThreadColor(entry.yarns, entry.spacing)))
+            is ColorEntry.Threads -> threads.addTimes(entry.count, listOf(ThreadColor(entry.yarns, entry.sett)))
             is ColorEntry.Repeat -> threads.addTimes(entry.times, writeOutColors(entry.of))
         }
     }

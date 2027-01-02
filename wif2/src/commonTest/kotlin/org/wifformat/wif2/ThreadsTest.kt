@@ -48,11 +48,10 @@ class ThreadsTest {
             threading = listOf(
                 ThreadingEntry.Repeat(2, listOf(ThreadingEntry.Block("A"), ThreadingEntry.Repeat(2, listOf(ThreadingEntry.Ends(listOf(4)))))),
                 ThreadingEntry.MultiShaftEnd(listOf(1, 3)),
-                ThreadingEntry.Ends(listOf(0)),
             ),
             blocks = Blocks(threading = mapOf("A" to listOf(ThreadingEntry.Ends(listOf(1, 2))))),
         ).warpEnds()
-        assertEquals(listOf(listOf(1), listOf(2), listOf(4), listOf(4), listOf(1), listOf(2), listOf(4), listOf(4), listOf(1, 3), emptyList()), ends.map { it.shafts })
+        assertEquals(listOf(listOf(1), listOf(2), listOf(4), listOf(4), listOf(1), listOf(2), listOf(4), listOf(4), listOf(1, 3)), ends.map { it.shafts })
     }
 
     @Test
@@ -79,6 +78,21 @@ class ThreadsTest {
         assertEquals(20, count(2.1, 10.0))
         assertEquals(4, count(0.1, 10.0), "never less than one repeat")
         assertEquals(8, count(0.6, 9.999999999999998), "1.5 repeats, but for a rounding error")
+    }
+
+    @Test
+    fun threadsAndSectionsCanHaveTheirOwnSett() {
+        val crammed = listOf(ColorEntry.Threads(listOf("a"), count = 2), ColorEntry.Threads(listOf("b"), count = 2, sett = 40.0))
+        val hem = section(twill, a, length = 2.0, tabby = Tabby(twill, a)).copy(sett = 24.0)
+        val draft = draft(hem, section(twill, crammed, length = 2.0), warpColors = crammed, sett = 20.0)
+        assertEquals(emptyList(), draft.diagnostics())
+        assertEquals(listOf(null, null, 40.0, 40.0), draft.warpEnds().map { it.sett })
+        val (inHem, inBody) = draft.picks().partition { it.section == 0 }
+        assertEquals(48, inHem.size)
+        assertEquals(setOf<Double?>(24.0), inHem.map { it.sett }.toSet())
+        assertEquals(40, inBody.size)
+        assertEquals(listOf(null, null, 40.0, 40.0), inBody.take(4).map { it.sett })
+        assertEquals(listOf("weft.pieces[0].sections[0].sett: It is -0.5; it must be more than 0"), errors(draft(hem.copy(sett = -0.5))))
     }
 
     @Test
@@ -201,6 +215,66 @@ class ThreadsTest {
         assertEquals(100_000, picks(5_000.0, 5_000.0).picks().size)
         assertEquals(listOf("weft.pieces[0]: There are more than 100,000 ends or picks"), errors(picks(5_000.0, 5_001.0)))
         assertFailsWith<Wif2Exception> { picks(1e300).picks() }
+    }
+
+    @Test
+    fun markersAndFloatingSelvedgesDoNotChangeTheCloth() {
+        val edge = ThreadingEntry.FloatingSelvedge("b")
+        val plain = draft(section(twill, a), threading = straight + straight)
+        val marked = draft(
+            section(twill + PickEntry.Marker("center") + twill, a),
+            threading = listOf(edge) + straight + ThreadingEntry.Marker() + straight + edge,
+        )
+        assertEquals(emptyList(), marked.diagnostics())
+        assertEquals(plain.warpEnds(), marked.warpEnds())
+        assertEquals(8, marked.picks().size)
+        val saved = Wif2.readDraft(Wif2.write(marked))
+        assertEquals(marked.warp, saved.warp)
+        assertEquals(marked.weft, saved.weft)
+    }
+
+    @Test
+    fun aFloatingSelvedgeIsOnlyAtTheEdge() {
+        val edge = ThreadingEntry.FloatingSelvedge("a")
+        val message = "A floating selvedge must be the first or the last entry of the warp's threading"
+        fun errors(vararg threading: ThreadingEntry) = errors(draft(section(twill, a), threading = threading.toList()))
+        assertEquals(emptyList(), errors(edge, straight[0]))
+        assertEquals(listOf("warp.threading[1]: $message"), errors(straight[0], edge, straight[0]))
+        assertEquals(listOf("warp.threading[0].of[0]: $message"), errors(ThreadingEntry.Repeat(2, listOf(edge, straight[0]))))
+        assertEquals(listOf("warp.threading[0]: There is no yarn \"zebra\""), errors(ThreadingEntry.FloatingSelvedge("zebra"), straight[0]))
+        assertEquals(listOf("warp.threading[0]: Shaft 0 is not on the loom, which has 4"), errors(ThreadingEntry.Ends(listOf(0, 1))))
+    }
+
+    @Test
+    fun warnsAboutATreadleThatIsNotTied() {
+        val tieup = listOf(listOf(1, 2), emptyList(), listOf(3, 4))
+        val skipped = draft(section(treadles(1, 3), a)).copy(tieup = tieup)
+        assertEquals(emptyList(), skipped.diagnostics())
+        val pressed = draft(section(treadles(1, 2), a)).copy(tieup = tieup)
+        assertEquals(
+            listOf("WARNING: Treadle 2 is pressed, but it is not tied to any shaft (weft.pieces[0].sections[0].picks[0])"),
+            pressed.diagnostics().map { it.toString() },
+        )
+        assertEquals(listOf("xx..", "...."), pressed.sheds())
+    }
+
+    @Test
+    fun theSpaceBetweenPiecesHasNoPicks() {
+        val draft = draft(section(twill, a))
+        fun spaced(space: Double) = draft.copy(weft = draft.weft.copy(spaceBetween = space))
+        assertEquals(emptyList(), spaced(2.0).diagnostics())
+        assertEquals(draft.picks(), spaced(2.0).picks())
+        assertEquals(2.0, Wif2.readDraft(Wif2.write(spaced(2.0))).weft.spaceBetween)
+        assertEquals(listOf("weft.spaceBetween: It is -0.5; it cannot be less than 0"), errors(spaced(-0.5)))
+    }
+
+    @Test
+    fun markersAloneAreNotADraft() {
+        val marker = listOf(PickEntry.Marker())
+        assertEquals(listOf("warp.threading: There are no ends on the shafts or heddles"), errors(draft(section(twill, a), threading = listOf(ThreadingEntry.Marker()))))
+        assertEquals(listOf("weft.pieces[0].sections[0].picks: There are no picks"), errors(draft(section(marker, a))))
+        assertEquals(listOf("weft.pieces[0].sections[0].tabby.picks: There are no picks"), errors(draft(section(twill, a, tabby = Tabby(marker, a)))))
+        assertFailsWith<Wif2Exception> { draft(section(marker, a)).picks() }
     }
 
     @Test

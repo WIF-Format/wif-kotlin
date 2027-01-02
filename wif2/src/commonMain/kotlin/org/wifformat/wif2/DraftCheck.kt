@@ -50,6 +50,7 @@ internal class DraftCheck(private val draft: Draft) {
         reportTooMany("warp") {
             val ends = draft.writeOutThreading(draft.warp.threading).size
             val colors = writeOutColors(draft.warp.colorOrder).size
+            if (ends == 0) return@reportTooMany report.error("warp.threading", "There are no ends on the shafts or heddles")
             warnIfUneven("warp", "threading", ends, "color order", colors)
         }
         return report
@@ -85,7 +86,8 @@ internal class DraftCheck(private val draft: Draft) {
             colors(tabby.colorOrder, "$where.tabby.colorOrder")
         }
         positive(section.length, "$where.length")
-        if (section.length != null && piece.sett == null && draft.weft.sett == null) {
+        positive(section.sett, "$where.sett")
+        if (section.length != null && section.sett == null && piece.sett == null && draft.weft.sett == null) {
             report.error("$where.length", "A length needs a sett for the weft, to work out how many picks it is")
         }
     }
@@ -94,14 +96,21 @@ internal class DraftCheck(private val draft: Draft) {
     private fun pickCount(section: Section, piece: Piece, where: String): Long {
         val sheds = draft.writeOutPicks(section.picks).size
         val colors = writeOutColors(section.colorOrder).size
+        if (sheds == 0) return noPicks("$where.picks")
         // With a length, the color order stops wherever the section ends, so it does not have to come out even.
         if (section.length == null) warnIfUneven(where, "picks", sheds, "color order", colors)
         val count = draft.patternPickCount(piece, section, sheds, colors)
         val tabby = section.tabby ?: return count
-        // Written out only to find out whether they are too long.
-        draft.writeOutPicks(tabby.picks)
+        // Written out only to find out whether they are empty or too long.
+        if (draft.writeOutPicks(tabby.picks).isEmpty()) return noPicks("$where.tabby.picks")
         writeOutColors(tabby.colorOrder)
         return count * 2
+    }
+
+    /** Reports a list that has only markers in it. */
+    private fun noPicks(where: String): Long {
+        report.error(where, "There are no picks")
+        return 0
     }
 
     /** What the ends and picks do not depend on. */
@@ -117,7 +126,8 @@ internal class DraftCheck(private val draft: Draft) {
         }
         for ((name, pattern) in draft.pickups) pickupStick(name, pattern)
         positive(draft.warp.sett, "warp.sett")
-        draft.warp.floatingSelvedge?.let { yarn(it, "warp.floatingSelvedge") }
+        val space = draft.weft.spaceBetween
+        if (space != null && !(space >= 0)) report.error("weft.spaceBetween", "It is $space; it cannot be less than 0")
         for ((id, yarn) in draft.yarns) screenColor(yarn, "yarns.$id")
         draft.colorways.forEachIndexed { i, colorway ->
             for ((id, yarn) in colorway.yarns) {
@@ -137,14 +147,19 @@ internal class DraftCheck(private val draft: Draft) {
             when (entry) {
                 is ThreadingEntry.Ends -> {
                     notEmpty(entry.shafts, at)
-                    // 0 stands for an end that is on no shaft.
-                    if (needsShafts(at)) for (shaft in entry.shafts) if (shaft != 0) shaft(shaft, at)
+                    if (needsShafts(at)) for (shaft in entry.shafts) shaft(shaft, at)
                 }
                 is ThreadingEntry.MultiShaftEnd -> if (needsShafts(at)) for (shaft in entry.shafts) shaft(shaft, at)
                 is ThreadingEntry.HeddleEnds -> {
                     notEmpty(entry.through, at)
                     if (needsHeddles(at)) for (places in entry.through) oneForEachHeddle(places, at)
                 }
+                is ThreadingEntry.FloatingSelvedge -> {
+                    yarn(entry.yarn, at)
+                    val atTheEdge = level == 0 && !inBlock && (i == 0 || i == entries.lastIndex)
+                    if (!atTheEdge) report.error(at, "A floating selvedge must be the first or the last entry of the warp's threading")
+                }
+                is ThreadingEntry.Marker -> {}
                 is ThreadingEntry.Block -> block(entry.name, levelsInThreadingBlock, "blocks.threading", level, inBlock, at)
                 is ThreadingEntry.Repeat -> {
                     repeat(entry.times, level + 1, at)
@@ -178,6 +193,7 @@ internal class DraftCheck(private val draft: Draft) {
                         }
                     }
                 }
+                is PickEntry.Marker -> {}
                 is PickEntry.Block -> block(entry.name, levelsInWeavingBlock, "blocks.weaving", level, inBlock, at)
                 is PickEntry.Repeat -> {
                     repeat(entry.times, level + 1, at)
@@ -196,7 +212,7 @@ internal class DraftCheck(private val draft: Draft) {
                     if (entry.yarns.isEmpty()) report.error(at, "The entry has no yarn")
                     for (id in entry.yarns) yarn(id, at)
                     if (entry.count !in 1..MOST_TIMES) report.error(at, "The count is ${entry.count}; it must be from 1 to 10,000")
-                    positive(entry.spacing, at)
+                    positive(entry.sett, at)
                 }
                 is ColorEntry.Repeat -> {
                     repeat(entry.times, level + 1, at)
@@ -261,7 +277,11 @@ internal class DraftCheck(private val draft: Draft) {
     private fun treadles(treadles: List<Int>, tieup: List<List<Int>>?, at: String) {
         if (tieup == null) return report.error(at, "The picks use treadles, but there is no tie-up")
         for (treadle in treadles) {
-            if (treadle !in 1..tieup.size) report.error(at, "Treadle $treadle is not in the tie-up, which has ${tieup.size}")
+            if (treadle !in 1..tieup.size) {
+                report.error(at, "Treadle $treadle is not in the tie-up, which has ${tieup.size}")
+            } else if (tieup[treadle - 1].isEmpty()) {
+                report.warn(at, "Treadle $treadle is pressed, but it is not tied to any shaft")
+            }
         }
     }
 

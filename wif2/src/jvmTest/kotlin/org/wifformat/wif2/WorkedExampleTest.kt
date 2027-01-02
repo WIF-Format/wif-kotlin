@@ -6,6 +6,8 @@ import kotlin.test.assertEquals
 /**
  * The example that the WIF 2 guide works out by hand. The tables here are the ones in the guide:
  * https://developer.wif-format.org/v2/wif-format_v2_guide.html#a-worked-example
+ *
+ * The guide shows end 1 on the right, where weavers look for it. In these lists, end 1 comes first, on the left.
  */
 class WorkedExampleTest {
     private val draft = Wif2.readDraft(checkNotNull(javaClass.getResource("/examples/worked-example.wif2")).readText())

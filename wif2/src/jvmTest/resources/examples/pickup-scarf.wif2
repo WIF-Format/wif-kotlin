@@ -67,8 +67,7 @@
             "colorOrder": [{ "type": "threads", "yarns": ["gray"] }],
             "length": 5
           }
-        ],
-        "finished": { "width": 23, "length": 155, "fringe": 10 }
+        ]
       }
     ]
   }

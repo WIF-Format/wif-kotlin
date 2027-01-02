@@ -17,8 +17,8 @@ public data class WarpEnd(
     val through: List<HeddlePlace>,
     /** The ids of the yarns it is made of: see [ColorEntry.Threads.yarns]. */
     val yarns: List<String>,
-    /** Its own spacing, if it does not follow the sett. */
-    val spacing: Double? = null,
+    /** Its own sett, if it does not follow the warp's. */
+    val sett: Double? = null,
 )
 
 /** What the weaver does to open the shed for a pick. The shed is the gap that the weft goes through. */
@@ -38,8 +38,8 @@ public data class Pick(
     val shedding: Shedding,
     /** The ids of the yarns to throw: see [ColorEntry.Threads.yarns]. */
     val yarns: List<String>,
-    /** Its own spacing, if it does not follow the sett. */
-    val spacing: Double? = null,
+    /** Its own sett or its section's, if it does not follow the piece's. */
+    val sett: Double? = null,
     /** Which of the [Piece.sections] it is in, from 0. */
     val section: Int = 0,
     /** Whether it is one of the section's [Tabby] picks. */
@@ -47,7 +47,8 @@ public data class Pick(
 )
 
 /**
- * Every end of the warp, starting with the end nearest the tie-up. The floating selvedges are not included.
+ * Every end of the warp that goes through a heddle, starting with the end nearest the tie-up. Floating selvedges
+ * and markers are not included: see [ThreadingEntry.FloatingSelvedge] and [ThreadingEntry.Marker].
  *
  * @throws Wif2Exception if the warp has an error: see [diagnostics]
  */
@@ -62,7 +63,7 @@ public fun Draft.warpEnds(): List<WarpEnd> {
     return List(count) { i ->
         val place = places[i % places.size]
         val color = colors[i % colors.size]
-        WarpEnd(place.shafts, place.through, color.yarns, color.spacing)
+        WarpEnd(place.shafts, place.through, color.yarns, color.sett)
     }
 }
 
@@ -88,7 +89,7 @@ private fun Draft.sectionPicks(piece: Piece, section: Section, number: Int): Lis
     val count = patternPickCount(piece, section, sheds.size, colors.size).toInt()
     val pattern = List(count) { i ->
         val color = colors[i % colors.size]
-        Pick(sheds[i % sheds.size], color.yarns, color.spacing, number)
+        Pick(sheds[i % sheds.size], color.yarns, color.sett ?: section.sett, number)
     }
     val tabby = section.tabby ?: return pattern
 
@@ -98,7 +99,7 @@ private fun Draft.sectionPicks(piece: Piece, section: Section, number: Int): Lis
     val both = ArrayList<Pick>()
     for ((i, patternPick) in pattern.withIndex()) {
         val color = tabbyColors[i % tabbyColors.size]
-        val tabbyPick = Pick(tabbySheds[i % tabbySheds.size], color.yarns, color.spacing, number, isTabby = true)
+        val tabbyPick = Pick(tabbySheds[i % tabbySheds.size], color.yarns, color.sett ?: section.sett, number, isTabby = true)
         if (tabby.first) {
             both.add(tabbyPick)
             both.add(patternPick)
@@ -119,7 +120,7 @@ private fun Draft.sectionPicks(piece: Piece, section: Section, number: Int): Lis
 internal fun Draft.patternPickCount(piece: Piece, section: Section, sheds: Int, colors: Int): Long {
     val length = section.length ?: return maxOf(sheds, colors).toLong()
     // The sett is how many picks there are in an inch (or a centimeter).
-    val sett = piece.sett ?: weft.sett ?: return sheds.toLong()
+    val sett = section.sett ?: piece.sett ?: weft.sett ?: return sheds.toLong()
 
     // Weave the whole list as many times as comes closest to the length. Tabby doubles the picks.
     val picksInOneRepeat = if (section.tabby == null) sheds else sheds * 2

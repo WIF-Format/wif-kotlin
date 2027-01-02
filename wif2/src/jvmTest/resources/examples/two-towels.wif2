@@ -55,13 +55,13 @@
   "warp": {
     "sett": 20,
     "reeds": [{ "dents": 10, "sley": [2] }, { "dents": 12, "sley": [1, 2, 2] }],
-    "length": 108,
     "takeUp": 8,
     "loomWaste": 30,
-    "floatingSelvedge": "navy",
     "threading": [
+      { "type": "floating-selvedge", "yarn": "navy" },
       { "type": "repeat", "times": 60, "of": [{ "type": "ends", "shafts": [1, 2, 3, 4, 3, 2] }] },
-      { "type": "ends", "shafts": [1] }
+      { "type": "ends", "shafts": [1] },
+      { "type": "floating-selvedge", "yarn": "navy" }
     ],
     "colorOrder": [
       { "type": "threads", "yarns": ["navy"], "count": 20 },
@@ -80,6 +80,7 @@
   "tieup": [[1, 2], [2, 3], [3, 4], [1, 4], [1, 3], [2, 4]],
   "weft": {
     "sett": 20,
+    "spaceBetween": 2,
     "pieces": [
       {
         "name": "Towel 1",
@@ -102,8 +103,7 @@
             "colorOrder": [{ "type": "threads", "yarns": ["navy"] }],
             "length": 2
           }
-        ],
-        "finished": { "width": 16, "length": 26 }
+        ]
       },
       {
         "name": "Towel 2",
@@ -134,8 +134,7 @@
             "colorOrder": [{ "type": "threads", "yarns": ["navy"] }],
             "length": 2
           }
-        ],
-        "finished": { "width": 16, "length": 26 }
+        ]
       }
     ]
   }
