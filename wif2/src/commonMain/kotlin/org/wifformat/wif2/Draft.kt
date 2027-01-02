@@ -320,7 +320,15 @@ public data class Section(
     val picks: List<PickEntry>,
     val colorOrder: List<ColorEntry>,
     val tabby: Tabby? = null,
-    /** About how long to weave, repeating [picks] and ending with a full repeat. */
+    /**
+     * How many times to weave all of [picks]. With a [length], it is an estimate. If it is `null`, the picks are
+     * woven once, or start over until the color order ends.
+     */
+    val times: Int? = null,
+    /**
+     * A hint for the weaver: about how long to weave, measured on the loom and ending with a full repeat. To draw
+     * the draft, use [times], which a section with a length always has.
+     */
     val length: Double? = null,
     /** Picks per unit, if it differs from the piece's. */
     val sett: Double? = null,

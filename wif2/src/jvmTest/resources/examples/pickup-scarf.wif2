@@ -49,6 +49,7 @@
             "name": "plain end",
             "picks": [{ "type": "heddles", "picks": [["up"], ["down"]] }],
             "colorOrder": [{ "type": "threads", "yarn": "gray" }],
+            "times": 10,
             "length": 5
           },
           {
@@ -59,12 +60,14 @@
               { "type": "heddles", "picks": [["down"], ["up"]] }
             ],
             "colorOrder": [{ "type": "threads", "yarn": "gray" }],
+            "times": 160,
             "length": 160
           },
           {
             "name": "plain end",
             "picks": [{ "type": "heddles", "picks": [["down"], ["up"]] }],
             "colorOrder": [{ "type": "threads", "yarn": "gray" }],
+            "times": 10,
             "length": 5
           }
         ]

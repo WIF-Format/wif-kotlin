@@ -70,7 +70,7 @@ internal class DraftCheck(private val draft: Draft) {
         if (errorCount() > errorsBefore) return
 
         var total = 0L
-        piece.sections.forEachIndexed { i, section -> total += pickCount(section, piece, "$where.sections[$i]") }
+        piece.sections.forEachIndexed { i, section -> total += pickCount(section, "$where.sections[$i]") }
         if (total > MOST_THREADS) tooMany(where)
     }
 
@@ -85,20 +85,25 @@ internal class DraftCheck(private val draft: Draft) {
         positive(section.length, "$where.length")
         positive(section.sett, "$where.sett")
         if (section.length != null && section.sett == null && piece.sett == null && draft.weft.sett == null) {
-            report.error("$where.length", "A length needs a sett for the weft, to work out how many picks it is")
+            report.error("$where.length", "A length needs a sett for the weft, to estimate how many times to weave the picks")
+        }
+        val times = section.times
+        if (times != null && times !in 1..MOST_TIMES) report.error("$where.times", "It is $times; it must be from 1 to 10,000")
+        if (section.length != null && times == null) {
+            report.error("$where.times", "A section with a length must also say about how many times to weave the picks")
         }
     }
 
     /** How many picks the section has, with its tabby picks. */
-    private fun pickCount(section: Section, piece: Piece, where: String): Long {
+    private fun pickCount(section: Section, where: String): Long {
         val sheds = draft.countPicks(section.picks)
         val colors = countColors(section.colorOrder)
         if (sheds == 0L) return noPicks("$where.picks")
-        // One list that is too long is too many, even if the section has a length and stops before the end of it.
+        // One list that is too long is too many, even if the section has `times` and stops before the end of it.
         if (maxOf(sheds, colors) > MOST_THREADS) return maxOf(sheds, colors)
-        // With a length, the color order stops wherever the section ends, so it does not have to come out even.
-        if (section.length == null) warnIfUneven(where, "picks", sheds, colors)
-        val count = draft.patternPickCount(piece, section, sheds, colors)
+        // With `times`, the color order stops wherever the section ends, so it does not have to come out even.
+        if (section.times == null) warnIfUneven(where, "picks", sheds, colors)
+        val count = patternPickCount(section, sheds, colors)
 
         val tabby = section.tabby ?: return count
         val tabbySheds = draft.countPicks(tabby.picks)

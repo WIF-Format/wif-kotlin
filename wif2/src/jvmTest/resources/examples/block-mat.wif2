@@ -66,6 +66,7 @@
             "name": "hem",
             "picks": [{ "type": "treadles", "picks": [[1], [2]] }],
             "colorOrder": [{ "type": "threads", "yarn": "cream" }],
+            "times": 30,
             "length": 1.5
           },
           {
@@ -90,6 +91,7 @@
             "name": "hem",
             "picks": [{ "type": "treadles", "picks": [[1], [2]] }],
             "colorOrder": [{ "type": "threads", "yarn": "cream" }],
+            "times": 30,
             "length": 1.5
           }
         ]

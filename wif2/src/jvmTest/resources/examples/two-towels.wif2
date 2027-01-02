@@ -89,18 +89,21 @@
             "name": "hem",
             "picks": [{ "type": "treadles", "picks": [[5], [6]] }],
             "colorOrder": [{ "type": "threads", "yarn": "navy" }],
+            "times": 20,
             "length": 2
           },
           {
             "name": "body",
             "picks": [{ "type": "treadles", "picks": [[1], [2], [3], [4], [3], [2]] }],
             "colorOrder": [{ "type": "threads", "yarn": "natural" }],
+            "times": 100,
             "length": 30
           },
           {
             "name": "hem",
             "picks": [{ "type": "treadles", "picks": [[5], [6]] }],
             "colorOrder": [{ "type": "threads", "yarn": "navy" }],
+            "times": 20,
             "length": 2
           }
         ]
@@ -112,6 +115,7 @@
             "name": "hem",
             "picks": [{ "type": "treadles", "picks": [[5], [6]] }],
             "colorOrder": [{ "type": "threads", "yarn": "navy" }],
+            "times": 20,
             "length": 2
           },
           {
@@ -132,6 +136,7 @@
             "name": "hem",
             "picks": [{ "type": "treadles", "picks": [[5], [6]] }],
             "colorOrder": [{ "type": "threads", "yarn": "navy" }],
+            "times": 20,
             "length": 2
           }
         ]
