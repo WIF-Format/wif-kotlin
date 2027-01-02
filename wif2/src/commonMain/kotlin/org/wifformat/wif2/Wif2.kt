@@ -16,7 +16,8 @@ import kotlinx.serialization.json.intOrNull
 public object Wif2 {
     public const val VERSION: Int = 2
 
-    public const val DRAFT_SCHEMA: String = "https://developer.wif-format.org/v2/wif2.schema.json"
+    /** The address of the schema for the files that this library writes. */
+    internal const val DRAFT_SCHEMA: String = "https://developer.wif-format.org/v2/wif2.schema.json"
 
     /** Ignores fields it does not know, as the guide asks, but not a `type` it does not know. */
     private val json = Json {
@@ -37,14 +38,17 @@ public object Wif2 {
     @Throws(Wif2Exception::class)
     public fun readDraft(text: String): Draft = read(text, "wif", "a WIF 2 draft", Draft.serializer())
 
-    /** The text of a `.wif2` file. */
+    /**
+     * The text of a `.wif2` file. Its `$schema` and `wif` are always the ones for the version that this
+     * library writes, whatever [draft] has.
+     */
     public fun write(draft: Draft): String =
-        json.encodeToString(Draft.serializer(), draft.copy(schema = draft.schema ?: DRAFT_SCHEMA))
+        json.encodeToString(Draft.serializer(), draft.copy(schema = DRAFT_SCHEMA, wif = VERSION))
 
     private fun <T> read(text: String, versionField: String, what: String, serializer: DeserializationStrategy<T>): T {
         checkDepth(text, what)
         try {
-            val root = json.parseToJsonElement(text.removePrefix("\uFEFF")) as? JsonObject
+            val root = json.parseToJsonElement(text.removePrefix(BYTE_ORDER_MARK)) as? JsonObject
             val version = root?.get(versionField) as? JsonPrimitive
                 ?: throw Wif2Exception("This is not $what: it has no \"$versionField\" field")
             if (version.intOrNull != VERSION) {
@@ -75,6 +79,9 @@ public object Wif2 {
     }
 
     private const val MOST_DEPTH = 200
+
+    /** An invisible character that some Windows programs put at the start of a text file. It is not part of the JSON. */
+    private const val BYTE_ORDER_MARK = "\uFEFF"
 }
 
 /** A file could not be read, or a draft has a mistake that keeps its ends or picks from being worked out. */

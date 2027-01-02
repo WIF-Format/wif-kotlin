@@ -35,6 +35,13 @@ class WifYarnTest {
     }
 
     @Test
+    fun writesItsOwnSchemaAndVersionWhateverTheCollectionHas() {
+        val other = WifYarn.read(text.replace(WifYarn.SCHEMA, "https://example.com/old.json"))
+        assertEquals("https://example.com/old.json", other.schema)
+        assertEquals(text, WifYarn.write(other.copy(wifYarns = 3)))
+    }
+
+    @Test
     fun writesTheVersionAndTheFieldsInOrder() {
         val root = Json.parseToJsonElement(text) as JsonObject
         assertEquals(listOf("\$schema", "wifYarns", "title", "mills", "colorLists"), root.keys.toList())

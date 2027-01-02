@@ -17,8 +17,9 @@ import kotlinx.serialization.json.JsonObject
 @Serializable
 @OptIn(ExperimentalSerializationApi::class)
 public data class Draft(
+    /** The address of the schema that the file named. [Wif2.write] always writes its own. */
     @SerialName("\$schema") val schema: String? = null,
-    /** The version of the format. */
+    /** The version of the format. [Wif2.write] always writes its own. */
     @Required val wif: Int = Wif2.VERSION,
     val title: String? = null,
     val author: String? = null,

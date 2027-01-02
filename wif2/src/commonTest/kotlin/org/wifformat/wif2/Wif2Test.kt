@@ -64,6 +64,13 @@ class Wif2Test {
     }
 
     @Test
+    fun writesItsOwnSchemaAndVersionWhateverTheDraftHas() {
+        val other = Wif2.readDraft(text.replaceFirst("\"wif\": 2,", "\"\$schema\": \"https://example.com/old.json\", \"wif\": 2,"))
+        assertEquals("https://example.com/old.json", other.schema)
+        assertEquals(Wif2.write(Wif2.readDraft(text)), Wif2.write(other.copy(wif = 3)))
+    }
+
+    @Test
     fun writesTheFieldsInTheOrderOfTheGuide() {
         val root = Json.parseToJsonElement(Wif2.write(Wif2.readDraft(text))) as JsonObject
         assertEquals(listOf("\$schema", "wif", "title", "weaveType", "units", "loom", "yarns", "warp", "weft", "extensions"), root.keys.toList())

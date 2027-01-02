@@ -11,8 +11,9 @@ import kotlinx.serialization.json.JsonObject
  */
 @Serializable
 public data class YarnCollection(
+    /** The address of the schema that the file named. [WifYarn.write] always writes its own. */
     @SerialName("\$schema") val schema: String? = null,
-    /** The version of the format. */
+    /** The version of the format. [WifYarn.write] always writes its own. */
     @Required val wifYarns: Int = WifYarn.VERSION,
     val title: String? = null,
     val publisher: Publisher? = null,
