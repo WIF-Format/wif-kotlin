@@ -143,22 +143,16 @@ class DraftCheckTest {
     }
 
     @Test
-    fun warnsIfTwoYarnsLookTheSame() {
-        fun warnings(draft: Draft) = draft.diagnostics().map { it.toString() }
-        val navy = Yarn("navy", color = "#1F3A6B")
-        val draft = draft(section(twill, colors("a", "b")))
-        assertEquals(
-            listOf("WARNING: These yarns have the same color, so they look the same on the screen: a, b (yarns)"),
-            warnings(draft.copy(yarns = listOf(navy.copy(id = "a"), Yarn("b", color = "#1f3a6b")))),
-        )
-        assertEquals(emptyList(), warnings(draft.copy(yarns = listOf(navy.copy(id = "a"), Yarn("b"), navy.copy(id = "not used")))))
-        assertEquals(emptyList(), warnings(draft.copy(yarns = listOf(Yarn("a"), Yarn("b")))), "no color is not the same color")
-        // The strand "c" is not a thread, so it does not have to look different.
-        assertEquals(emptyList(), warnings(draft.copy(yarns = listOf(navy.copy(id = "c"), navy.copy(id = "a", strands = listOf("c", "c")), Yarn("b")))))
-        assertEquals(
-            listOf("WARNING: These yarns have the same color, so they look the same on the screen: a, b (colorways[0].yarns)"),
-            warnings(draft.copy(colorways = listOf(Colorway("White", listOf(Yarn("a", color = "#FFFFFF")))))),
-        )
+    fun twoYarnsCanHaveTheSameColor() {
+        val natural = listOf(Yarn("thin", color = "#F2EAD3", size = "10/2"), Yarn("thick", color = "#F2EAD3", size = "3/2"))
+        val draft = draft(section(twill, colors("thin", "thick")), warpColors = colors("thick", "thin")).copy(yarns = natural)
+        assertEquals(emptyList(), draft.diagnostics())
+
+        val screen = draft.copy(yarns = listOf(natural[0], natural[1].copy(screenColor = "#8899AA")))
+        assertEquals(emptyList(), screen.diagnostics())
+        assertEquals(screen.yarns, Wif2.readDraft(Wif2.write(screen)).yarns)
+        val wrong = draft.copy(yarns = listOf(natural[0], natural[1].copy(screenColor = "blue")))
+        assertEquals(listOf("WARNING: \"blue\" is not a color such as #1F3A6B (yarns[1])"), wrong.diagnostics().map { it.toString() })
     }
 
     @Test

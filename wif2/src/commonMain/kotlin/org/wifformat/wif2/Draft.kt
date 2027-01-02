@@ -113,11 +113,14 @@ public data class Yarn(
     val id: String,
     /** What stands for the yarn in a chart. */
     val letter: String? = null,
-    /**
-     * The color on screen, as `#rrggbb`. For strands held together, it is the color that stands for them. `null` if
-     * the weaver is to choose it: then show the yarn in an example color, different from the other yarns.
-     */
+    /** The color of the real yarn, as close as a screen can show it, as `#rrggbb`. */
     val color: String? = null,
+    /**
+     * A stand-in color to show the yarn in, as `#rrggbb`, so that the weaver can see which thread is which. If it is
+     * `null`, show the yarn in its [color]. If both are `null`, the weaver is to choose the color: then show the yarn in
+     * an example color, different from the other yarns.
+     */
+    val screenColor: String? = null,
     /**
      * Only for strands that are held together as one thread: the id of the yarn of each. A yarn that is used doubled
      * is there twice. These yarns have no strands of their own.
