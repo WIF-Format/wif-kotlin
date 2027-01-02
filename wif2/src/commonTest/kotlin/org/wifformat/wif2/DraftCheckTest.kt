@@ -8,7 +8,7 @@ class DraftCheckTest {
     private val straight = listOf(ThreadingEntry.Ends(listOf(1, 2, 3, 4)))
     private val twill = treadles(1, 2, 3, 4)
 
-    private fun colors(vararg yarns: String): List<ColorEntry> = yarns.map { ColorEntry.Threads(listOf(it)) }
+    private fun colors(vararg yarns: String): List<ColorEntry> = yarns.map { ColorEntry.Threads(it) }
     private fun treadles(vararg treadles: Int): List<PickEntry> = listOf(PickEntry.Treadles(treadles.map { listOf(it) }))
 
     private fun section(picks: List<PickEntry>, colors: List<ColorEntry>, length: Double? = null, tabby: Tabby? = null) =
@@ -84,9 +84,40 @@ class DraftCheckTest {
     }
 
     @Test
+    fun checksStrandsHeldTogether() {
+        fun with(vararg strands: String) = draft(section(twill, colors("both"))).let { draft ->
+            draft.copy(yarns = draft.yarns + ("ab" to Yarn(strands = listOf("a", "b"))) + ("both" to Yarn(color = "#889191", strands = strands.toList())))
+        }
+        assertEquals(emptyList(), with("a", "b").diagnostics())
+        assertEquals(emptyList(), with("a", "a", "c").diagnostics())
+        assertEquals(with("a", "b").yarns, Wif2.readDraft(Wif2.write(with("a", "b"))).yarns)
+        assertEquals(listOf("yarns.both: It has only one strand. Strands that are held together are at least 2"), errors(with("a")))
+        assertEquals(listOf("yarns.both: There is no yarn \"zebra\""), errors(with("a", "zebra")))
+        assertEquals(listOf("yarns.both: The strand \"ab\" has strands of its own"), errors(with("a", "ab")))
+
+        // A colorway can also give a strand strands of its own.
+        fun colorway(vararg yarns: Pair<String, Yarn>) = errors(with("a", "b").copy(colorways = listOf(Colorway("Other", mapOf(*yarns)))))
+        assertEquals(emptyList(), colorway("a" to Yarn(color = "#445566"), "both" to Yarn(strands = listOf("a", "c"))))
+        assertEquals(
+            listOf("colorways[0].yarns.both: The strand \"ab\" has strands of its own"),
+            colorway("both" to Yarn(strands = listOf("a", "ab"))),
+        )
+        assertEquals(
+            listOf("colorways[0].yarns.b: It is a strand of another yarn, so it cannot have strands of its own"),
+            colorway("b" to Yarn(strands = listOf("c", "c")), "ab" to Yarn()),
+        )
+    }
+
+    @Test
+    fun warnsAboutAMarkerColorThatIsNotAColor() {
+        val draft = draft(section(twill, a), threading = straight + ThreadingEntry.Marker(color = "red"))
+        assertEquals(listOf("WARNING: \"red\" is not a color such as #1F3A6B (warp.threading[1])"), draft.diagnostics().map { it.toString() })
+    }
+
+    @Test
     fun aRepeatOrCountIsAtMost10000() {
         fun errors(times: Int, count: Int) =
-            errors(draft(section(twill, listOf(ColorEntry.Repeat(times, a), ColorEntry.Threads(listOf("a"), count)))))
+            errors(draft(section(twill, listOf(ColorEntry.Repeat(times, a), ColorEntry.Threads("a", count)))))
         assertEquals(emptyList(), errors(10_000, 10_000))
         for (bad in listOf(0, -1, 10_001, Int.MAX_VALUE)) assertEquals(2, errors(bad, bad).size, "$bad")
     }
@@ -110,8 +141,8 @@ class DraftCheckTest {
     fun markersAndFloatingSelvedgesAreKept() {
         val edge = ThreadingEntry.FloatingSelvedge("b")
         val marked = draft(
-            section(twill + PickEntry.Marker("center") + twill, a),
-            threading = listOf(edge) + straight + ThreadingEntry.Marker() + straight + edge,
+            section(twill + PickEntry.Marker("center", "#ff0000") + twill, a),
+            threading = listOf(edge) + straight + ThreadingEntry.Marker(color = "#00ff00") + straight + edge,
         )
         assertEquals(emptyList(), marked.diagnostics())
         val saved = Wif2.readDraft(Wif2.write(marked))

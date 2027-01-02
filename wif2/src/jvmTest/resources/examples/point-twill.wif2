@@ -31,16 +31,16 @@
       { "type": "ends", "shafts": [3, 3, 4, 4] }
     ],
     "colorOrder": [
-      { "type": "threads", "yarns": ["navy"], "count": 4 },
+      { "type": "threads", "yarn": "navy", "count": 4 },
       {
         "type": "repeat",
         "times": 24,
         "of": [
-          { "type": "threads", "yarns": ["navy"] },
-          { "type": "threads", "yarns": ["natural"] }
+          { "type": "threads", "yarn": "navy" },
+          { "type": "threads", "yarn": "natural" }
         ]
       },
-      { "type": "threads", "yarns": ["navy"], "count": 4 }
+      { "type": "threads", "yarn": "navy", "count": 4 }
     ]
   },
   "tieup": [[1, 2], [2, 3], [3, 4], [1, 4]],
@@ -59,8 +59,8 @@
               }
             ],
             "colorOrder": [
-              { "type": "threads", "yarns": ["navy"] },
-              { "type": "threads", "yarns": ["natural"] }
+              { "type": "threads", "yarn": "navy" },
+              { "type": "threads", "yarn": "natural" }
             ]
           }
         ]

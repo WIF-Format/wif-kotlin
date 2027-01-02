@@ -45,9 +45,9 @@
         "type": "repeat",
         "times": 3,
         "of": [
-          { "type": "threads", "yarns": ["red"], "count": 8 },
-          { "type": "threads", "yarns": ["black"], "count": 2 },
-          { "type": "threads", "yarns": ["yellow"], "count": 4 }
+          { "type": "threads", "yarn": "red", "count": 8 },
+          { "type": "threads", "yarn": "black", "count": 2 },
+          { "type": "threads", "yarn": "yellow", "count": 4 }
         ]
       }
     ]
@@ -65,9 +65,9 @@
                 "type": "repeat",
                 "times": 3,
                 "of": [
-                  { "type": "threads", "yarns": ["green"], "count": 8 },
-                  { "type": "threads", "yarns": ["black"], "count": 2 },
-                  { "type": "threads", "yarns": ["yellow"], "count": 4 }
+                  { "type": "threads", "yarn": "green", "count": 8 },
+                  { "type": "threads", "yarn": "black", "count": 2 },
+                  { "type": "threads", "yarn": "yellow", "count": 4 }
                 ]
               }
             ]

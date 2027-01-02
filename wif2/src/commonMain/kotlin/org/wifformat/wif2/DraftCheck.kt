@@ -129,11 +129,19 @@ internal class DraftCheck(private val draft: Draft) {
         positive(draft.warp.sett, "warp.sett")
         val space = draft.weft.spaceBetween
         if (space != null && !(space >= 0)) report.error("weft.spaceBetween", "It is $space; it cannot be less than 0")
-        for ((id, yarn) in draft.yarns) screenColor(yarn, "yarns.$id")
+        for ((id, yarn) in draft.yarns) {
+            screenColor(yarn.color, "yarns.$id")
+            strands(yarn, draft.yarns, "yarns.$id")
+        }
         draft.colorways.forEachIndexed { i, colorway ->
+            val unchanged = draft.yarns - colorway.yarns.keys
             for ((id, yarn) in colorway.yarns) {
                 val at = "colorways[$i].yarns.$id"
-                screenColor(yarn, at)
+                screenColor(yarn.color, at)
+                strands(yarn, unchanged + colorway.yarns, at)
+                if (yarn.strands.isNotEmpty() && unchanged.values.any { id in it.strands }) {
+                    report.error(at, "It is a strand of another yarn, so it cannot have strands of its own")
+                }
                 if (id !in draft.yarns) report.warn(at, "The draft has no yarn \"$id\" to replace")
             }
         }
@@ -160,7 +168,7 @@ internal class DraftCheck(private val draft: Draft) {
                     val atTheEdge = level == 0 && !inBlock && (i == 0 || i == entries.lastIndex)
                     if (!atTheEdge) report.error(at, "A floating selvedge must be the first or the last entry of the warp's threading")
                 }
-                is ThreadingEntry.Marker -> {}
+                is ThreadingEntry.Marker -> screenColor(entry.color, at)
                 is ThreadingEntry.Block -> block(entry.name, levelsInThreadingBlock, "blocks.threading", level, inBlock, at)
                 is ThreadingEntry.Repeat -> {
                     repeat(entry.times, level + 1, at)
@@ -194,7 +202,7 @@ internal class DraftCheck(private val draft: Draft) {
                         }
                     }
                 }
-                is PickEntry.Marker -> {}
+                is PickEntry.Marker -> screenColor(entry.color, at)
                 is PickEntry.Block -> block(entry.name, levelsInWeavingBlock, "blocks.weaving", level, inBlock, at)
                 is PickEntry.Repeat -> {
                     repeat(entry.times, level + 1, at)
@@ -210,8 +218,7 @@ internal class DraftCheck(private val draft: Draft) {
             val at = "$where[$i]"
             when (entry) {
                 is ColorEntry.Threads -> {
-                    if (entry.yarns.isEmpty()) report.error(at, "The entry has no yarn")
-                    for (id in entry.yarns) yarn(id, at)
+                    yarn(entry.yarn, at)
                     if (entry.count !in 1..MOST_TIMES) report.error(at, "The count is ${entry.count}; it must be from 1 to 10,000")
                     positive(entry.sett, at)
                 }
@@ -294,9 +301,16 @@ internal class DraftCheck(private val draft: Draft) {
         if (id !in draft.yarns) report.error(at, "There is no yarn \"$id\"")
     }
 
-    private fun screenColor(yarn: Yarn, at: String) {
-        val color = yarn.color ?: return
-        if (!COLOR.matches(color)) report.warn(at, "\"$color\" is not a color such as #1F3A6B")
+    private fun strands(yarn: Yarn, yarns: Map<String, Yarn>, at: String) {
+        if (yarn.strands.size == 1) report.error(at, "It has only one strand. Strands that are held together are at least 2")
+        for (id in yarn.strands) {
+            yarn(id, at)
+            if (yarns[id]?.strands.orEmpty().isNotEmpty()) report.error(at, "The strand \"$id\" has strands of its own")
+        }
+    }
+
+    private fun screenColor(color: String?, at: String) {
+        if (color != null && !COLOR.matches(color)) report.warn(at, "\"$color\" is not a color such as #1F3A6B")
     }
 
     private fun needsShafts(at: String): Boolean {
