@@ -32,20 +32,19 @@ internal class DraftCheck(private val draft: Draft) {
     private val weavingBlocks = draft.blocks?.weaving.orEmpty()
 
     /** How many levels of repeats are inside each block. */
-    private val levelsInThreadingBlock = threadingBlocks.mapValues { (_, entries) -> threadingLevels(entries) }
-    private val levelsInWeavingBlock = weavingBlocks.mapValues { (_, entries) -> pickLevels(entries) }
+    private val levelsInThreadingBlock = threadingBlocks.associate { it.name to threadingLevels(it.of) }
+    private val levelsInWeavingBlock = weavingBlocks.associate { it.name to pickLevels(it.of) }
 
-    /** The yarns that are threads in the draft, and not only strands of another yarn. */
+    private val yarnsById = draft.yarns.associateBy { it.id }
+
+    /** The ids of the yarns that are threads in the draft, and not only strands of another yarn. */
     private val yarnsUsed = LinkedHashSet<String>()
-
-    /** The pick-up sticks that have been checked. Many picks can use the same one. */
-    private val sticksChecked = HashSet<String>()
 
     // ---- The warp and the pieces. Nothing is counted until the lists have no errors. ----
 
     fun warp() {
         val errorsBefore = errorCount()
-        for ((name, entries) in threadingBlocks) threading(entries, "blocks.threading.$name", inBlock = true)
+        threadingBlocks.forEachIndexed { i, block -> threading(block.of, "blocks.threading[$i].of", inBlock = true) }
         threading(draft.warp.threading, "warp.threading")
         colors(draft.warp.colorOrder, "warp.colorOrder")
         if (errorCount() > errorsBefore) return
@@ -64,7 +63,7 @@ internal class DraftCheck(private val draft: Draft) {
         val tieup = piece.tieup ?: draft.tieup
         if (tieup != null) tieup(tieup, if (piece.tieup != null) "$where.tieup" else "tieup")
         // The treadles in a block depend on the tie-up, so each piece checks the blocks with its own.
-        for ((name, entries) in weavingBlocks) picks(entries, "blocks.weaving.$name", tieup, inBlock = true)
+        weavingBlocks.forEachIndexed { i, block -> picks(block.of, "blocks.weaving[$i].of", tieup, inBlock = true) }
         if (piece.make < 1) report.error("$where.make", "The number to make is ${piece.make}; it must be at least 1")
         positive(piece.sett, "$where.sett")
         positive(draft.weft.sett, "weft.sett")
@@ -133,27 +132,33 @@ internal class DraftCheck(private val draft: Draft) {
                 report.warn("tieup", "The tie-up has $tied treadles, but the loom has $treadles")
             }
         }
-        for ((name, pattern) in draft.pickups) pickupStick(name, pattern)
+        draft.pickups.forEachIndexed { i, stick -> pickupStick(stick, "pickups[$i].of") }
+        sameTwice(draft.pickups.map { it.name }, "pickups", "pick-up stick has the same name")
+        sameTwice(threadingBlocks.map { it.name }, "blocks.threading", "block has the same name")
+        sameTwice(weavingBlocks.map { it.name }, "blocks.weaving", "block has the same name")
         positive(draft.warp.sett, "warp.sett")
         val space = draft.weft.spaceBetween
         if (space != null && !(space >= 0)) report.error("weft.spaceBetween", "It is $space; it cannot be less than 0")
-        for ((id, yarn) in draft.yarns) {
-            screenColor(yarn.color, "yarns.$id")
-            strands(yarn, draft.yarns, "yarns.$id")
+        sameTwice(draft.yarns.map { it.id }, "yarns", "yarn has the same id")
+        draft.yarns.forEachIndexed { i, yarn ->
+            screenColor(yarn.color, "yarns[$i]")
+            strands(yarn, yarnsById, "yarns[$i]")
         }
-        warnIfSameColor(draft.yarns, draft.yarns.keys, "yarns")
+        warnIfSameColor(yarnsById, yarnsById.keys, "yarns")
         draft.colorways.forEachIndexed { i, colorway ->
-            val unchanged = draft.yarns - colorway.yarns.keys
-            for ((id, yarn) in colorway.yarns) {
-                val at = "colorways[$i].yarns.$id"
+            val changed = colorway.yarns.associateBy { it.id }
+            val unchanged = yarnsById - changed.keys
+            sameTwice(colorway.yarns.map { it.id }, "colorways[$i].yarns", "yarn has the same id")
+            colorway.yarns.forEachIndexed { j, yarn ->
+                val at = "colorways[$i].yarns[$j]"
                 screenColor(yarn.color, at)
-                strands(yarn, unchanged + colorway.yarns, at)
-                if (yarn.strands != null && unchanged.values.any { id in it.strands.orEmpty() }) {
+                strands(yarn, unchanged + changed, at)
+                if (yarn.strands != null && unchanged.values.any { yarn.id in it.strands.orEmpty() }) {
                     report.error(at, "It is a strand of another yarn, so it cannot have strands of its own")
                 }
-                if (id !in draft.yarns) report.warn(at, "The draft has no yarn \"$id\" to replace")
+                if (yarn.id !in yarnsById) report.warn(at, "The draft has no yarn \"${yarn.id}\" to replace")
             }
-            warnIfSameColor(draft.yarns + colorway.yarns, colorway.yarns.keys, "colorways[$i].yarns")
+            warnIfSameColor(yarnsById + changed, changed.keys, "colorways[$i].yarns")
         }
     }
 
@@ -206,10 +211,8 @@ internal class DraftCheck(private val draft: Draft) {
                     notEmpty(entry.picks, at)
                     if (needsHeddles(at)) {
                         for (positions in entry.picks) oneForEachHeddle(positions, at)
-                        if (entry.pickup != null) {
-                            val pattern = draft.pickups[entry.pickup]
-                            if (pattern == null) report.error(at, "There is no pick-up stick \"${entry.pickup}\"")
-                            else pickupStick(entry.pickup, pattern)
+                        if (entry.pickup != null && draft.pickups.none { it.name == entry.pickup }) {
+                            report.error(at, "There is no pick-up stick \"${entry.pickup}\"")
                         }
                     }
                 }
@@ -256,11 +259,10 @@ internal class DraftCheck(private val draft: Draft) {
         }
     }
 
-    private fun pickupStick(name: String, pattern: List<PickupEntry>) {
-        if (!sticksChecked.add(name)) return
+    private fun pickupStick(stick: PickupStick, where: String) {
         val errorsBefore = errorCount()
-        stick(pattern, "pickups.$name")
-        if (errorCount() == errorsBefore && countSlots(pattern) > MOST_THREADS) tooMany("pickups.$name")
+        stick(stick.of, where)
+        if (errorCount() == errorsBefore && countSlots(stick.of) > MOST_THREADS) tooMany(where)
     }
 
     // ---- Repeats and blocks ----
@@ -310,7 +312,13 @@ internal class DraftCheck(private val draft: Draft) {
     }
 
     private fun yarn(id: String, at: String) {
-        if (id !in draft.yarns) report.error(at, "There is no yarn \"$id\"")
+        if (id !in yarnsById) report.error(at, "There is no yarn \"$id\"")
+    }
+
+    /** Reports each of [names] that is in the list more than once. Everything that uses a name needs to find just one. */
+    private fun sameTwice(names: List<String>, where: String, another: String) {
+        val seen = HashSet<String>()
+        names.forEachIndexed { i, name -> if (!seen.add(name)) report.error("$where[$i]", "Another $another, \"$name\"") }
     }
 
     private fun strands(yarn: Yarn, yarns: Map<String, Yarn>, at: String) {

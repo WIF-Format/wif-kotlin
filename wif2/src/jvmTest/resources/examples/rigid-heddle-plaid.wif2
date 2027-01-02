@@ -7,36 +7,40 @@
   "structure": "Plain weave",
   "notes": "The plaid comes entirely from the two color orders.",
   "loom": { "type": "rigid-heddle", "heddles": 1 },
-  "yarns": {
-    "red": {
+  "yarns": [
+    {
+      "id": "red",
       "letter": "r",
       "color": "#A80000",
       "colorName": "Barn red",
       "size": "8/2",
       "fiber": "cotton"
     },
-    "black": {
+    {
+      "id": "black",
       "letter": "b",
       "color": "#050505",
       "colorName": "Black",
       "size": "8/2",
       "fiber": "cotton"
     },
-    "yellow": {
+    {
+      "id": "yellow",
       "letter": "y",
       "color": "#E7E055",
       "colorName": "Gold",
       "size": "8/2",
       "fiber": "cotton"
     },
-    "green": {
+    {
+      "id": "green",
       "letter": "g",
       "color": "#005F00",
       "colorName": "Forest",
       "size": "8/2",
       "fiber": "cotton"
     }
-  },
+  ],
   "warp": {
     "sett": 12,
     "threading": [{ "type": "heddle-ends", "through": [["hole"], ["slot"]] }],

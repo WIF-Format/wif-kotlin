@@ -7,9 +7,9 @@
   "structure": "Twill",
   "notes": "For a table or dobby loom. There is no tie-up: each pick lists the shafts it lifts.",
   "loom": { "type": "shaft", "shafts": 8 },
-  "yarns": {
-    "gray": { "color": "#787880", "colorName": "Heather gray", "size": "18/2", "fiber": "wool" }
-  },
+  "yarns": [
+    { "id": "gray", "color": "#787880", "colorName": "Heather gray", "size": "18/2", "fiber": "wool" }
+  ],
   "warp": {
     "sett": 20,
     "threading": [

@@ -38,15 +38,14 @@ public data class Draft(
     /** The unit of every length and sett in the draft. */
     @EncodeDefault val units: LengthUnit = LengthUnit.INCH,
     val loom: Loom,
-    /** The yarns, by the id that color orders use, such as `navy`. */
-    val yarns: Map<String, Yarn>,
+    /** The yarns, in the order of the yarn list on the page. No two have the same [Yarn.id]. */
+    val yarns: List<Yarn>,
     val colorways: List<Colorway> = emptyList(),
     val warp: Warp,
     /** For each treadle in turn, the shafts tied to it. */
     val tieup: List<List<Int>>? = null,
     val blocks: Blocks? = null,
-    /** The pick-up patterns, by the name that picks use. */
-    val pickups: Map<String, List<PickupEntry>> = emptyMap(),
+    val pickups: List<PickupStick> = emptyList(),
     val weft: Weft,
     /** Programs' own data, by program. A program does not have to keep another program's: see [withOnlyExtension]. */
     val extensions: JsonObject? = null,
@@ -110,6 +109,8 @@ public enum class Shed {
 /** A yarn in one color, or two or more strands held together as one thread. */
 @Serializable
 public data class Yarn(
+    /** A short name that is used only inside this draft, such as `navy`. The color orders use it to say which yarn they mean. */
+    val id: String,
     /** What stands for the yarn in a chart. */
     val letter: String? = null,
     /**
@@ -140,9 +141,9 @@ public data class Yarn(
     val notes: String? = null,
 )
 
-/** The same draft in other colors. [yarns] has only the yarns that change, under the ids they replace. */
+/** The same draft in other colors. [yarns] has only the yarns that change, with the ids of the ones they replace. */
 @Serializable
-public data class Colorway(val name: String, val yarns: Map<String, Yarn>)
+public data class Colorway(val name: String, val yarns: List<Yarn>)
 
 @Serializable
 public data class Warp(
@@ -264,6 +265,10 @@ public enum class HeddlePosition {
     @SerialName("neutral") NEUTRAL,
 }
 
+/** A pick-up stick. Picks use it by its [name], and no two have the same one. [of] is its pattern. */
+@Serializable
+public data class PickupStick(val name: String, val of: List<PickupEntry>)
+
 @Serializable
 public sealed interface PickupEntry {
     /** Slot ends in a row: whether each goes over or under the stick. */
@@ -282,12 +287,18 @@ public enum class StickSide {
     @SerialName("under") UNDER,
 }
 
-/** The blocks of a profile draft, by name. */
+/** The blocks of a profile draft. They are used by name, so no two in the same list have the same one. */
 @Serializable
 public data class Blocks(
-    val threading: Map<String, List<ThreadingEntry>> = emptyMap(),
-    val weaving: Map<String, List<PickEntry>> = emptyMap(),
-)
+    val threading: List<Threading> = emptyList(),
+    val weaving: List<Weaving> = emptyList(),
+) {
+    @Serializable
+    public data class Threading(val name: String, val of: List<ThreadingEntry>)
+
+    @Serializable
+    public data class Weaving(val name: String, val of: List<PickEntry>)
+}
 
 @Serializable
 public data class Weft(

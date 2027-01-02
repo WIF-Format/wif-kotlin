@@ -21,10 +21,10 @@ class DraftCheckTest {
         loom: Loom = Loom.Shaft(4),
         sett: Double? = null,
         blocks: Blocks? = null,
-        pickups: Map<String, List<PickupEntry>> = emptyMap(),
+        pickups: List<PickupStick> = emptyList(),
     ) = Draft(
         loom = loom,
-        yarns = mapOf("a" to Yarn(color = "#112233"), "b" to Yarn(color = "#ffffff"), "c" to Yarn()),
+        yarns = listOf(Yarn("a", color = "#112233"), Yarn("b", color = "#ffffff"), Yarn("c")),
         warp = Warp(threading = threading, colorOrder = warpColors),
         weft = Weft(pieces = listOf(Piece(sections = sections.toList())), sett = sett),
         tieup = if (loom is Loom.Shaft) listOf(listOf(1, 2), listOf(2, 3), listOf(3, 4), listOf(1, 4)) else null,
@@ -63,7 +63,7 @@ class DraftCheckTest {
     fun repeatsCanBeTwoDeepButNoDeeper() {
         fun repeat(vararg of: ThreadingEntry) = ThreadingEntry.Repeat(2, of.toList())
         val ends = straight.single()
-        val blocks = Blocks(threading = mapOf("A" to listOf(repeat(ends))))
+        val blocks = Blocks(threading = listOf(Blocks.Threading("A", listOf(repeat(ends)))))
         fun errors(threading: ThreadingEntry) = errors(draft(section(twill, a), threading = listOf(threading), blocks = blocks))
         val tooDeep = "A repeat can have another repeat inside it, but no deeper. The repeats in a block count too"
 
@@ -76,10 +76,10 @@ class DraftCheckTest {
 
     @Test
     fun aBlockCannotHaveABlockInIt() {
-        val blocks = Blocks(threading = mapOf("A" to listOf(ThreadingEntry.Block("B")), "B" to listOf(ThreadingEntry.Block("A"))))
+        val blocks = Blocks(threading = listOf(Blocks.Threading("A", listOf(ThreadingEntry.Block("B"))), Blocks.Threading("B", listOf(ThreadingEntry.Block("A")))))
         val draft = draft(section(twill, a), threading = listOf(ThreadingEntry.Block("A")), blocks = blocks)
         assertEquals(
-            listOf("blocks.threading.A[0]: A block cannot have another block in it", "blocks.threading.B[0]: A block cannot have another block in it"),
+            listOf("blocks.threading[0].of[0]: A block cannot have another block in it", "blocks.threading[1].of[0]: A block cannot have another block in it"),
             errors(draft),
         )
     }
@@ -87,45 +87,77 @@ class DraftCheckTest {
     @Test
     fun checksStrandsHeldTogether() {
         fun with(vararg strands: String) = draft(section(twill, colors("both"))).let { draft ->
-            draft.copy(yarns = draft.yarns + ("ab" to Yarn(strands = listOf("a", "b"))) + ("both" to Yarn(color = "#889191", strands = strands.toList())))
+            draft.copy(yarns = draft.yarns + Yarn("ab", strands = listOf("a", "b")) + Yarn("both", color = "#889191", strands = strands.toList()))
         }
         assertEquals(emptyList(), with("a", "b").diagnostics())
         assertEquals(emptyList(), with("a", "a", "c").diagnostics())
         assertEquals(with("a", "b").yarns, Wif2.readDraft(Wif2.write(with("a", "b"))).yarns)
-        assertEquals(listOf("yarns.both: Strands that are held together are at least 2, but it has 1"), errors(with("a")))
-        assertEquals(listOf("yarns.both: Strands that are held together are at least 2, but it has 0"), errors(with()))
-        assertEquals(listOf("yarns.both: There is no yarn \"zebra\""), errors(with("a", "zebra")))
-        assertEquals(listOf("yarns.both: The strand \"ab\" has strands of its own"), errors(with("a", "ab")))
+        assertEquals(listOf("yarns[4]: Strands that are held together are at least 2, but it has 1"), errors(with("a")))
+        assertEquals(listOf("yarns[4]: Strands that are held together are at least 2, but it has 0"), errors(with()))
+        assertEquals(listOf("yarns[4]: There is no yarn \"zebra\""), errors(with("a", "zebra")))
+        assertEquals(listOf("yarns[4]: The strand \"ab\" has strands of its own"), errors(with("a", "ab")))
 
         // A colorway can also give a strand strands of its own.
-        fun colorway(vararg yarns: Pair<String, Yarn>) = errors(with("a", "b").copy(colorways = listOf(Colorway("Other", mapOf(*yarns)))))
-        assertEquals(emptyList(), colorway("a" to Yarn(color = "#445566"), "both" to Yarn(strands = listOf("a", "c"))))
+        fun colorway(vararg yarns: Yarn) = errors(with("a", "b").copy(colorways = listOf(Colorway("Other", yarns.toList()))))
+        assertEquals(emptyList(), colorway(Yarn("a", color = "#445566"), Yarn("both", strands = listOf("a", "c"))))
         assertEquals(
-            listOf("colorways[0].yarns.both: The strand \"ab\" has strands of its own"),
-            colorway("both" to Yarn(strands = listOf("a", "ab"))),
+            listOf("colorways[0].yarns[0]: The strand \"ab\" has strands of its own"),
+            colorway(Yarn("both", strands = listOf("a", "ab"))),
         )
         assertEquals(
-            listOf("colorways[0].yarns.b: It is a strand of another yarn, so it cannot have strands of its own"),
-            colorway("b" to Yarn(strands = listOf("c", "c")), "ab" to Yarn()),
+            listOf("colorways[0].yarns[0]: It is a strand of another yarn, so it cannot have strands of its own"),
+            colorway(Yarn("b", strands = listOf("c", "c")), Yarn("ab")),
+        )
+    }
+
+    @Test
+    fun yarnsStayInOrderAndHaveDifferentIds() {
+        val yarns = listOf(Yarn("z"), Yarn("a"), Yarn("m"))
+        val draft = draft(section(twill, a)).copy(yarns = yarns)
+        assertEquals(yarns, Wif2.readDraft(Wif2.write(draft)).yarns)
+
+        val twice = draft.copy(yarns = yarns + Yarn("a"), colorways = listOf(Colorway("Other", listOf(Yarn("z"), Yarn("z")))))
+        assertEquals(
+            listOf("yarns[3]: Another yarn has the same id, \"a\"", "colorways[0].yarns[1]: Another yarn has the same id, \"z\""),
+            errors(twice),
+        )
+    }
+
+    @Test
+    fun blocksAndSticksHaveDifferentNames() {
+        val threading = Blocks.Threading("A", straight)
+        val weaving = Blocks.Weaving("A", twill)
+        val draft = draft(section(twill, a), blocks = Blocks(listOf(threading), listOf(weaving)))
+        assertEquals(emptyList(), draft.diagnostics(), "a threading block and a weaving block can share a name")
+        assertEquals(draft.blocks, Wif2.readDraft(Wif2.write(draft)).blocks)
+
+        val stick = PickupStick("P", listOf(PickupEntry.Slots(listOf(StickSide.OVER))))
+        assertEquals(
+            listOf(
+                "pickups[1]: Another pick-up stick has the same name, \"P\"",
+                "blocks.threading[1]: Another block has the same name, \"A\"",
+                "blocks.weaving[1]: Another block has the same name, \"A\"",
+            ),
+            errors(draft.copy(blocks = Blocks(listOf(threading, threading), listOf(weaving, weaving)), pickups = listOf(stick, stick))),
         )
     }
 
     @Test
     fun warnsIfTwoYarnsLookTheSame() {
         fun warnings(draft: Draft) = draft.diagnostics().map { it.toString() }
-        val navy = Yarn(color = "#1F3A6B")
+        val navy = Yarn("navy", color = "#1F3A6B")
         val draft = draft(section(twill, colors("a", "b")))
         assertEquals(
             listOf("WARNING: These yarns have the same color, so they look the same on the screen: a, b (yarns)"),
-            warnings(draft.copy(yarns = mapOf("a" to navy, "b" to Yarn(color = "#1f3a6b")))),
+            warnings(draft.copy(yarns = listOf(navy.copy(id = "a"), Yarn("b", color = "#1f3a6b")))),
         )
-        assertEquals(emptyList(), warnings(draft.copy(yarns = mapOf("a" to navy, "b" to Yarn(), "not used" to navy))))
-        assertEquals(emptyList(), warnings(draft.copy(yarns = mapOf("a" to Yarn(), "b" to Yarn()))), "no color is not the same color")
+        assertEquals(emptyList(), warnings(draft.copy(yarns = listOf(navy.copy(id = "a"), Yarn("b"), navy.copy(id = "not used")))))
+        assertEquals(emptyList(), warnings(draft.copy(yarns = listOf(Yarn("a"), Yarn("b")))), "no color is not the same color")
         // The strand "c" is not a thread, so it does not have to look different.
-        assertEquals(emptyList(), warnings(draft.copy(yarns = mapOf("c" to navy, "a" to navy.copy(strands = listOf("c", "c")), "b" to Yarn()))))
+        assertEquals(emptyList(), warnings(draft.copy(yarns = listOf(navy.copy(id = "c"), navy.copy(id = "a", strands = listOf("c", "c")), Yarn("b")))))
         assertEquals(
             listOf("WARNING: These yarns have the same color, so they look the same on the screen: a, b (colorways[0].yarns)"),
-            warnings(draft.copy(colorways = listOf(Colorway("White", mapOf("a" to Yarn(color = "#FFFFFF")))))),
+            warnings(draft.copy(colorways = listOf(Colorway("White", listOf(Yarn("a", color = "#FFFFFF")))))),
         )
     }
 
@@ -238,7 +270,7 @@ class DraftCheckTest {
             section(listOf(PickEntry.Heddles(listOf(positions.toList()), "P")), a),
             loom = Loom.RigidHeddle(),
             threading = listOf(ThreadingEntry.Repeat(3, listOf(heddle(HeddlePlace.SLOT, HeddlePlace.HOLE)))),
-            pickups = mapOf("P" to listOf(PickupEntry.Slots(listOf(StickSide.OVER, StickSide.UNDER)))),
+            pickups = listOf(PickupStick("P", listOf(PickupEntry.Slots(listOf(StickSide.OVER, StickSide.UNDER))))),
         )
         assertEquals(emptyList(), draft(HeddlePosition.UP).diagnostics())
         assertEquals(1, errors(draft(HeddlePosition.UP, HeddlePosition.DOWN)).size)

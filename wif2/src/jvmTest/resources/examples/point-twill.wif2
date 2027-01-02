@@ -7,22 +7,24 @@
   "source": { "program": "WIF 2 example", "version": "0.2" },
   "structure": "Point twill",
   "loom": { "type": "shaft", "shafts": 4, "treadles": 4, "shed": "rising" },
-  "yarns": {
-    "navy": {
+  "yarns": [
+    {
+      "id": "navy",
       "letter": "v",
       "color": "#1E285A",
       "colorName": "Navy",
       "size": "20/2",
       "fiber": "cotton"
     },
-    "natural": {
+    {
+      "id": "natural",
       "letter": "n",
       "color": "#F2ECDC",
       "colorName": "Natural",
       "size": "20/2",
       "fiber": "cotton"
     }
-  },
+  ],
   "warp": {
     "sett": 24,
     "threading": [

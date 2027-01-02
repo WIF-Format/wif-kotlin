@@ -7,8 +7,9 @@
   "structure": "Point twill",
   "units": "inch",
   "loom": { "type": "shaft", "shafts": 4, "treadles": 6 },
-  "yarns": {
-    "natural": {
+  "yarns": [
+    {
+      "id": "natural",
       "letter": "n",
       "color": "#EFE6D2",
       "colorName": "Natural",
@@ -17,7 +18,8 @@
       "yardsPerPound": 3360,
       "collectionId": "example-mill/cotton/8-2/100"
     },
-    "navy": {
+    {
+      "id": "navy",
       "letter": "v",
       "color": "#1F3A6B",
       "colorName": "Navy",
@@ -26,7 +28,8 @@
       "yardsPerPound": 3360,
       "collectionId": "example-mill/cotton/8-2/110"
     },
-    "gold": {
+    {
+      "id": "gold",
       "letter": "g",
       "color": "#D9A62E",
       "colorName": "Gold",
@@ -35,12 +38,13 @@
       "yardsPerPound": 3360,
       "collectionId": "example-mill/cotton/8-2/120"
     }
-  },
+  ],
   "colorways": [
     {
       "name": "Forest",
-      "yarns": {
-        "navy": {
+      "yarns": [
+        {
+          "id": "navy",
           "letter": "f",
           "color": "#24523B",
           "colorName": "Forest",
@@ -49,7 +53,7 @@
           "yardsPerPound": 3360,
           "collectionId": "example-mill/cotton/8-2/130"
         }
-      }
+      ]
     }
   ],
   "warp": {
