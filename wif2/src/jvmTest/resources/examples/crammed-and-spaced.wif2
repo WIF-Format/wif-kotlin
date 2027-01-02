@@ -1,0 +1,90 @@
+{
+  "$schema": "https://developer.wif-format.org/v2/wif2.schema.json",
+  "wif": "2.0",
+  "title": "Crammed and Spaced Scarf",
+  "author": "Sample",
+  "structure": "Plain weave",
+  "loom": { "type": "shaft", "shafts": 2, "treadles": 2 },
+  "yarns": [
+    {
+      "id": "fine",
+      "letter": "A",
+      "color": "#F2EAD3",
+      "colorName": "Natural",
+      "size": "10/2",
+      "fiber": "100% cotton",
+      "wrapsPerInch": 34,
+      "yardsPerPound": 4200
+    },
+    {
+      "id": "thick",
+      "letter": "B",
+      "color": "#F2EAD3",
+      "colorName": "Natural",
+      "size": "3/2",
+      "fiber": "100% cotton",
+      "wrapsPerInch": 16,
+      "yardsPerPound": 1260
+    }
+  ],
+  "warp": {
+    "sett": 10,
+    "reeds": [
+      {
+        "dents": 10,
+        "sley": [
+          { "type": "dents", "ends": [2, 2] },
+          { "type": "repeat", "times": 8, "of": [{ "type": "dents", "ends": [1] }] },
+          { "type": "repeat", "times": 3, "of": [{ "type": "dents", "ends": [1, 0, 1] }] }
+        ]
+      }
+    ],
+    "threading": [{ "type": "repeat", "times": 56, "of": [{ "type": "ends", "shafts": [1, 2] }] }],
+    "colorOrder": [
+      {
+        "type": "repeat",
+        "times": 6,
+        "of": [
+          { "type": "threads", "yarn": "fine", "count": 12 },
+          {
+            "type": "repeat",
+            "label": "accent",
+            "times": 3,
+            "of": [
+              { "type": "threads", "yarn": "thick" },
+              { "type": "threads", "yarn": "fine" }
+            ]
+          }
+        ]
+      },
+      { "type": "threads", "yarn": "fine", "count": 4 }
+    ]
+  },
+  "tieup": [[1], [2]],
+  "weft": {
+    "sett": 10,
+    "pieces": [
+      {
+        "name": "Scarf",
+        "sections": [
+          {
+            "picks": [{ "type": "treadles", "picks": [[1], [2]] }],
+            "colorOrder": [
+              {
+                "type": "repeat",
+                "times": 28,
+                "of": [
+                  { "type": "threads", "yarn": "fine", "count": 12, "sett": 20 },
+                  { "type": "threads", "yarn": "fine", "count": 8 },
+                  { "type": "threads", "yarn": "thick", "count": 3, "sett": 8 },
+                  { "type": "threads", "yarn": "fine", "count": 8 }
+                ]
+              }
+            ],
+            "notes": "Beat firmly for the 12 fine picks, lightly for the 8, and gently for the 3 thick ones."
+          }
+        ]
+      }
+    ]
+  }
+}

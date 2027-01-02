@@ -54,6 +54,14 @@ internal fun countColors(entries: List<ColorEntry>): Long = entries.sumOf { entr
     }
 }
 
+/** How many ends the sleying puts in the reed before it starts over. */
+internal fun countSleyed(entries: List<SleyEntry>): Long = entries.sumOf { entry ->
+    when (entry) {
+        is SleyEntry.Dents -> entry.ends.sumOf { it.toLong() }
+        is SleyEntry.Repeat -> entry.times * countSleyed(entry.of)
+    }
+}
+
 /** How many slot ends the pattern of a pick-up stick is for. */
 internal fun countSlots(entries: List<PickupEntry>): Long = entries.sumOf { entry ->
     when (entry) {

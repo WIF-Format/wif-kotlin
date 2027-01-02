@@ -32,7 +32,7 @@
   ],
   "warp": {
     "sett": 24,
-    "reeds": [{ "dents": 12, "sley": [2] }],
+    "reeds": [{ "dents": 12, "sley": [{ "type": "dents", "ends": [2] }] }],
     "threading": [
       { "type": "repeat", "times": 10, "of": [{ "type": "block", "name": "A" }] },
       {

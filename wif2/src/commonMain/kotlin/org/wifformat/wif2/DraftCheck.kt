@@ -134,6 +134,7 @@ internal class DraftCheck(private val draft: Draft) {
         sameTwice(threadingBlocks.map { it.name }, "blocks.threading", "block has the same name")
         sameTwice(weavingBlocks.map { it.name }, "blocks.weaving", "block has the same name")
         positive(draft.warp.sett, "warp.sett")
+        draft.warp.reeds.forEachIndexed { i, reed -> reed(reed, "warp.reeds[$i]") }
         val space = draft.weft.spaceBetween
         if (space != null && !(space >= 0)) report.error("weft.spaceBetween", "It is $space; it cannot be less than 0")
         sameTwice(draft.yarns.map { it.id }, "yarns", "yarn has the same id")
@@ -159,7 +160,7 @@ internal class DraftCheck(private val draft: Draft) {
         }
     }
 
-    // ---- The four kinds of list. `level` is how many repeats the list is inside. ----
+    // ---- The kinds of list. `level` is how many repeats the list is inside. ----
 
     private fun threading(entries: List<ThreadingEntry>, where: String, level: Int = 0, inBlock: Boolean = false) {
         if (entries.isEmpty()) report.error(where, "The list is empty")
@@ -258,6 +259,30 @@ internal class DraftCheck(private val draft: Draft) {
         val errorsBefore = errorCount()
         stick(stick.of, where)
         if (errorCount() == errorsBefore && countSlots(stick.of) > MOST_THREADS) tooMany(where)
+    }
+
+    private fun sley(entries: List<SleyEntry>, where: String, level: Int = 0) {
+        if (entries.isEmpty()) report.error(where, "The list is empty")
+        entries.forEachIndexed { i, entry ->
+            val at = "$where[$i]"
+            when (entry) {
+                is SleyEntry.Dents -> {
+                    notEmpty(entry.ends, at)
+                    if (entry.ends.any { it < 0 }) report.error(at, "A dent cannot have fewer than 0 ends")
+                }
+                is SleyEntry.Repeat -> {
+                    repeat(entry.times, level + 1, at)
+                    sley(entry.of, "$at.of", level + 1)
+                }
+            }
+        }
+    }
+
+    private fun reed(reed: Reed, where: String) {
+        positive(reed.dents, "$where.dents")
+        val errorsBefore = errorCount()
+        sley(reed.sley, "$where.sley")
+        if (errorCount() == errorsBefore && countSleyed(reed.sley) == 0L) report.error("$where.sley", "Every dent is empty")
     }
 
     // ---- Repeats and blocks ----

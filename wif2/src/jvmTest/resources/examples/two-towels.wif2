@@ -58,7 +58,10 @@
   ],
   "warp": {
     "sett": 20,
-    "reeds": [{ "dents": 10, "sley": [2] }, { "dents": 12, "sley": [1, 2, 2] }],
+    "reeds": [
+      { "dents": 10, "sley": [{ "type": "dents", "ends": [2] }] },
+      { "dents": 12, "sley": [{ "type": "dents", "ends": [1, 2, 2] }] }
+    ],
     "takeUp": 8,
     "loomWaste": 30,
     "threading": [

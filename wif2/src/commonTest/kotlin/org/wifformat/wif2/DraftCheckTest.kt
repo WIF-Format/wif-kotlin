@@ -143,6 +143,24 @@ class DraftCheckTest {
     }
 
     @Test
+    fun checksTheSleying() {
+        fun draft(sley: List<SleyEntry>, dents: Double = 10.0) = draft(section(twill, a)).let { it.copy(warp = it.warp.copy(reeds = listOf(Reed(dents, sley)))) }
+        fun repeat(times: Int, vararg of: SleyEntry) = SleyEntry.Repeat(times, of.toList())
+        val one = SleyEntry.Dents(listOf(1))
+
+        val crammedAndSpaced = draft(listOf(SleyEntry.Dents(listOf(2, 2)), repeat(8, one), repeat(3, SleyEntry.Dents(listOf(1, 0, 1)))))
+        assertEquals(emptyList(), crammedAndSpaced.diagnostics())
+        assertEquals(crammedAndSpaced.warp, Wif2.readDraft(Wif2.write(crammedAndSpaced)).warp)
+        assertEquals(18, countSleyed(crammedAndSpaced.warp.reeds[0].sley))
+
+        assertEquals(1, errors(draft(listOf(one), dents = 0.0)).size)
+        assertEquals(listOf("warp.reeds[0].sley: The list is empty"), errors(draft(emptyList())))
+        assertEquals(listOf("warp.reeds[0].sley: Every dent is empty"), errors(draft(listOf(SleyEntry.Dents(listOf(0, 0))))))
+        assertEquals(listOf("warp.reeds[0].sley[0]: A dent cannot have fewer than 0 ends"), errors(draft(listOf(SleyEntry.Dents(listOf(2, -1))))))
+        assertEquals(1, errors(draft(listOf(repeat(2, repeat(2, repeat(2, one)))))).size, "no more than two deep")
+    }
+
+    @Test
     fun twoYarnsCanHaveTheSameColor() {
         val natural = listOf(Yarn("thin", color = "#F2EAD3", size = "10/2"), Yarn("thick", color = "#F2EAD3", size = "3/2"))
         val draft = draft(section(twill, colors("thin", "thick")), warpColors = colors("thick", "thin")).copy(yarns = natural)

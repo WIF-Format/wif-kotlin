@@ -55,7 +55,7 @@ public data class Draft(
         copy(extensions = extensions?.get(program)?.let { JsonObject(mapOf(program to it)) })
 }
 
-/** How the cloth looks: which threads show when a program draws it. It does not change how the draft is woven. */
+/** The kind of cloth: which threads show. It does not change how the draft is woven. */
 @Serializable
 public enum class WeaveType {
     /** Both the warp and the weft show. */
@@ -68,7 +68,7 @@ public enum class WeaveType {
     @SerialName("double-weave") DOUBLE_WEAVE,
     /** Double weave with the layers joined along one edge, so that it opens out to twice the width of the loom. */
     @SerialName("double-width") DOUBLE_WIDTH,
-    /** A word that this library does not know, from a later version of the format. Draw it as [BALANCED]. */
+    /** A word that this library does not know, from a later version of the format. */
     @SerialName("unknown") UNKNOWN,
 }
 
@@ -116,9 +116,8 @@ public data class Yarn(
     /** The color of the real yarn, as close as a screen can show it, as `#rrggbb`. */
     val color: String? = null,
     /**
-     * A stand-in color to show the yarn in, as `#rrggbb`, so that the weaver can see which thread is which. If it is
-     * `null`, show the yarn in its [color]. If both are `null`, the weaver is to choose the color: then show the yarn in
-     * an example color, different from the other yarns.
+     * A stand-in color for the screen, as `#rrggbb`, so that the weaver can see which thread is which. If this and
+     * [color] are both `null`, the designer leaves the color to the weaver.
      */
     val screenColor: String? = null,
     /**
@@ -161,9 +160,21 @@ public data class Warp(
     val colorOrder: List<ColorEntry>,
 )
 
-/** A reed that gives the sett: [sley] is how many ends go in each dent, repeated across. */
+/** A reed with [dents] to the inch or centimeter. [sley] starts over until all the ends are in the reed. */
 @Serializable
-public data class Reed(val dents: Double, val sley: List<Int>)
+public data class Reed(val dents: Double, val sley: List<SleyEntry>)
+
+@Serializable
+public sealed interface SleyEntry {
+    /** Dents in a row: how many ends go in each. `0` is an empty dent. */
+    @Serializable
+    @SerialName("dents")
+    public data class Dents(val ends: List<Int>) : SleyEntry
+
+    @Serializable
+    @SerialName("repeat")
+    public data class Repeat(val times: Int, val of: List<SleyEntry>, val label: String? = null) : SleyEntry
+}
 
 @Serializable
 public sealed interface ThreadingEntry {
@@ -192,7 +203,7 @@ public sealed interface ThreadingEntry {
 
     /**
      * A mark that the weaver left, such as between two groups of ends. It is not a thread, so it has no yarn.
-     * [color] is the color to show it in, as `#rrggbb`.
+     * [color] is the color of the mark, as `#rrggbb`.
      */
     @Serializable
     @SerialName("marker")
@@ -246,7 +257,7 @@ public sealed interface PickEntry {
     @SerialName("heddles")
     public data class Heddles(val picks: List<List<HeddlePosition>>, val pickup: String? = null) : PickEntry
 
-    /** A mark that the weaver left. It is not a pick, so it has no yarn. [color] is the color to show it in, as `#rrggbb`. */
+    /** A mark that the weaver left. It is not a pick, so it has no yarn. [color] is the color of the mark, as `#rrggbb`. */
     @Serializable
     @SerialName("marker")
     public data class Marker(val label: String? = null, val color: String? = null) : PickEntry
@@ -343,8 +354,8 @@ public data class Section(
      */
     val times: Int? = null,
     /**
-     * A hint for the weaver: about how long to weave, measured on the loom and ending with a full repeat. To draw
-     * the draft, use [times], which a section with a length always has.
+     * A hint for the weaver: about how long to weave, measured on the loom and ending with a full repeat.
+     * To count the picks, use [times], which a section with a length always has.
      */
     val length: Double? = null,
     /** Picks per unit, if it differs from the piece's. */
