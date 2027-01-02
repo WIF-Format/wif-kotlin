@@ -28,7 +28,7 @@ internal fun Draft.countEnds(entries: List<ThreadingEntry>): Long = entries.sumO
         is ThreadingEntry.FloatingSelvedge -> 0L
         // A marker is a note to the weaver, and not a thread.
         is ThreadingEntry.Marker -> 0L
-        is ThreadingEntry.Block -> countEnds(blocks?.threading.orEmpty().getValue(entry.name))
+        is ThreadingEntry.Block -> countEnds(blocks?.threading.orEmpty().first { it.name == entry.name }.of)
         is ThreadingEntry.Repeat -> entry.times * countEnds(entry.of)
     }
 }
@@ -41,7 +41,7 @@ internal fun Draft.countPicks(entries: List<PickEntry>): Long = entries.sumOf { 
         is PickEntry.Heddles -> entry.picks.size.toLong()
         // A marker is a note to the weaver, and not a pick.
         is PickEntry.Marker -> 0L
-        is PickEntry.Block -> countPicks(blocks?.weaving.orEmpty().getValue(entry.name))
+        is PickEntry.Block -> countPicks(blocks?.weaving.orEmpty().first { it.name == entry.name }.of)
         is PickEntry.Repeat -> entry.times * countPicks(entry.of)
     }
 }
@@ -51,6 +51,14 @@ internal fun countColors(entries: List<ColorEntry>): Long = entries.sumOf { entr
     when (entry) {
         is ColorEntry.Threads -> entry.count.toLong()
         is ColorEntry.Repeat -> entry.times * countColors(entry.of)
+    }
+}
+
+/** How many ends the sleying puts in the reed before it starts over. */
+internal fun countSleyed(entries: List<SleyEntry>): Long = entries.sumOf { entry ->
+    when (entry) {
+        is SleyEntry.Dents -> entry.ends.sumOf { it.toLong() }
+        is SleyEntry.Repeat -> entry.times * countSleyed(entry.of)
     }
 }
 

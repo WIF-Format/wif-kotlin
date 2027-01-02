@@ -3,12 +3,12 @@
   "wif": "2.0",
   "title": "Worked example",
   "loom": { "type": "shaft", "shafts": 4, "treadles": 4, "shed": "rising" },
-  "yarns": {
-    "navy": { "color": "#1F3A6B" },
-    "gold": { "color": "#D9A62E" },
-    "white": { "color": "#FFFFFF" },
-    "red": { "color": "#B3262E" }
-  },
+  "yarns": [
+    { "id": "navy", "color": "#1F3A6B" },
+    { "id": "gold", "color": "#D9A62E" },
+    { "id": "white", "color": "#FFFFFF" },
+    { "id": "red", "color": "#B3262E" }
+  ],
   "warp": {
     "sett": 20,
     "threading": [

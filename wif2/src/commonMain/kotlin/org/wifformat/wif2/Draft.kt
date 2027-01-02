@@ -38,15 +38,14 @@ public data class Draft(
     /** The unit of every length and sett in the draft. */
     @EncodeDefault val units: LengthUnit = LengthUnit.INCH,
     val loom: Loom,
-    /** The yarns, by the id that color orders use, such as `navy`. */
-    val yarns: Map<String, Yarn>,
+    /** The yarns, in the order of the yarn list on the page. No two have the same [Yarn.id]. */
+    val yarns: List<Yarn>,
     val colorways: List<Colorway> = emptyList(),
     val warp: Warp,
     /** For each treadle in turn, the shafts tied to it. */
     val tieup: List<List<Int>>? = null,
     val blocks: Blocks? = null,
-    /** The pick-up patterns, by the name that picks use. */
-    val pickups: Map<String, List<PickupEntry>> = emptyMap(),
+    val pickups: List<PickupStick> = emptyList(),
     val weft: Weft,
     /** Programs' own data, by program. A program does not have to keep another program's: see [withOnlyExtension]. */
     val extensions: JsonObject? = null,
@@ -56,7 +55,7 @@ public data class Draft(
         copy(extensions = extensions?.get(program)?.let { JsonObject(mapOf(program to it)) })
 }
 
-/** How the cloth looks: which threads show when a program draws it. It does not change how the draft is woven. */
+/** The kind of cloth: which threads show. It does not change how the draft is woven. */
 @Serializable
 public enum class WeaveType {
     /** Both the warp and the weft show. */
@@ -69,7 +68,7 @@ public enum class WeaveType {
     @SerialName("double-weave") DOUBLE_WEAVE,
     /** Double weave with the layers joined along one edge, so that it opens out to twice the width of the loom. */
     @SerialName("double-width") DOUBLE_WIDTH,
-    /** A word that this library does not know, from a later version of the format. Draw it as [BALANCED]. */
+    /** A word that this library does not know, from a later version of the format. */
     @SerialName("unknown") UNKNOWN,
 }
 
@@ -110,10 +109,17 @@ public enum class Shed {
 /** A yarn in one color, or two or more strands held together as one thread. */
 @Serializable
 public data class Yarn(
+    /** A short name that is used only inside this draft, such as `navy`. The color orders use it to say which yarn they mean. */
+    val id: String,
     /** What stands for the yarn in a chart. */
     val letter: String? = null,
-    /** The color on screen, as `#rrggbb`. For strands held together, it is the color that stands for them. */
+    /** The color of the real yarn, as close as a screen can show it, as `#rrggbb`. */
     val color: String? = null,
+    /**
+     * A stand-in color for the screen, as `#rrggbb`, so that the weaver can see which thread is which. If this and
+     * [color] are both `null`, the designer leaves the color to the weaver.
+     */
+    val screenColor: String? = null,
     /**
      * Only for strands that are held together as one thread: the id of the yarn of each. A yarn that is used doubled
      * is there twice. These yarns have no strands of their own.
@@ -137,9 +143,9 @@ public data class Yarn(
     val notes: String? = null,
 )
 
-/** The same draft in other colors. [yarns] has only the yarns that change, under the ids they replace. */
+/** The same draft in other colors. [yarns] has only the yarns that change, with the ids of the ones they replace. */
 @Serializable
-public data class Colorway(val name: String, val yarns: Map<String, Yarn>)
+public data class Colorway(val name: String, val yarns: List<Yarn>)
 
 @Serializable
 public data class Warp(
@@ -154,9 +160,21 @@ public data class Warp(
     val colorOrder: List<ColorEntry>,
 )
 
-/** A reed that gives the sett: [sley] is how many ends go in each dent, repeated across. */
+/** A reed with [dents] to the inch or centimeter. [sley] starts over until all the ends are in the reed. */
 @Serializable
-public data class Reed(val dents: Double, val sley: List<Int>)
+public data class Reed(val dents: Double, val sley: List<SleyEntry>)
+
+@Serializable
+public sealed interface SleyEntry {
+    /** Dents in a row: how many ends go in each. `0` is an empty dent. */
+    @Serializable
+    @SerialName("dents")
+    public data class Dents(val ends: List<Int>) : SleyEntry
+
+    @Serializable
+    @SerialName("repeat")
+    public data class Repeat(val times: Int, val of: List<SleyEntry>, val label: String? = null) : SleyEntry
+}
 
 @Serializable
 public sealed interface ThreadingEntry {
@@ -185,7 +203,7 @@ public sealed interface ThreadingEntry {
 
     /**
      * A mark that the weaver left, such as between two groups of ends. It is not a thread, so it has no yarn.
-     * [color] is the color to show it in, as `#rrggbb`.
+     * [color] is the color of the mark, as `#rrggbb`.
      */
     @Serializable
     @SerialName("marker")
@@ -239,7 +257,7 @@ public sealed interface PickEntry {
     @SerialName("heddles")
     public data class Heddles(val picks: List<List<HeddlePosition>>, val pickup: String? = null) : PickEntry
 
-    /** A mark that the weaver left. It is not a pick, so it has no yarn. [color] is the color to show it in, as `#rrggbb`. */
+    /** A mark that the weaver left. It is not a pick, so it has no yarn. [color] is the color of the mark, as `#rrggbb`. */
     @Serializable
     @SerialName("marker")
     public data class Marker(val label: String? = null, val color: String? = null) : PickEntry
@@ -261,6 +279,10 @@ public enum class HeddlePosition {
     @SerialName("neutral") NEUTRAL,
 }
 
+/** A pick-up stick. Picks use it by its [name], and no two have the same one. [of] is its pattern. */
+@Serializable
+public data class PickupStick(val name: String, val of: List<PickupEntry>)
+
 @Serializable
 public sealed interface PickupEntry {
     /** Slot ends in a row: whether each goes over or under the stick. */
@@ -279,12 +301,18 @@ public enum class StickSide {
     @SerialName("under") UNDER,
 }
 
-/** The blocks of a profile draft, by name. */
+/** The blocks of a profile draft. They are used by name, so no two in the same list have the same one. */
 @Serializable
 public data class Blocks(
-    val threading: Map<String, List<ThreadingEntry>> = emptyMap(),
-    val weaving: Map<String, List<PickEntry>> = emptyMap(),
-)
+    val threading: List<Threading> = emptyList(),
+    val weaving: List<Weaving> = emptyList(),
+) {
+    @Serializable
+    public data class Threading(val name: String, val of: List<ThreadingEntry>)
+
+    @Serializable
+    public data class Weaving(val name: String, val of: List<PickEntry>)
+}
 
 @Serializable
 public data class Weft(
@@ -326,8 +354,8 @@ public data class Section(
      */
     val times: Int? = null,
     /**
-     * A hint for the weaver: about how long to weave, measured on the loom and ending with a full repeat. To draw
-     * the draft, use [times], which a section with a length always has.
+     * A hint for the weaver: about how long to weave, measured on the loom and ending with a full repeat.
+     * To count the picks, use [times], which a section with a length always has.
      */
     val length: Double? = null,
     /** Picks per unit, if it differs from the piece's. */

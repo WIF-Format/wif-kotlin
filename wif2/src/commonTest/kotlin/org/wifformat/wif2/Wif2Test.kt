@@ -18,7 +18,7 @@ class Wif2Test {
           "wif": "2.0",
           "title": "Caf\u00e9 \"twill\"",
           "loom": { "type": "shaft", "shafts": 4, "shed": "rising" },
-          "yarns": { "navy": { "color": "#1F3A6B", "yardsPerPound": 3360, "wrapsPerInch": 20.5 } },
+          "yarns": [ { "id": "navy", "color": "#1F3A6B", "yardsPerPound": 3360, "wrapsPerInch": 20.5 } ],
           "warp": {
             "sett": 20,
             "threading": [

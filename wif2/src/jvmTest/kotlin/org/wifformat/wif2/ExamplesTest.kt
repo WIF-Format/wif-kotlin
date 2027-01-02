@@ -15,7 +15,7 @@ class ExamplesTest {
     @Test
     fun nothingIsLostOrChanged() {
         val drafts = files.filter { it.extension == "wif2" }
-        assertEquals(7, drafts.size)
+        assertEquals(8, drafts.size)
         for (file in drafts) same(file, Wif2.write(Wif2.readDraft(file.readText())))
     }
 

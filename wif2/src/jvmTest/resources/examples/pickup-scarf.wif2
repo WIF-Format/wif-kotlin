@@ -6,22 +6,24 @@
   "structure": "Plain weave with warp floats",
   "units": "cm",
   "loom": { "type": "rigid-heddle", "heddles": 1 },
-  "yarns": {
-    "gray": {
+  "yarns": [
+    {
+      "id": "gray",
       "letter": "g",
       "color": "#8D9399",
       "colorName": "Gray",
       "size": "DK",
       "fiber": "100% wool"
     },
-    "rose": {
+    {
+      "id": "rose",
       "letter": "r",
       "color": "#B5476B",
       "colorName": "Rose",
       "size": "DK",
       "fiber": "100% wool"
     }
-  },
+  ],
   "warp": {
     "sett": 4,
     "threading": [
@@ -38,7 +40,7 @@
       { "type": "threads", "yarn": "gray", "count": 30 }
     ]
   },
-  "pickups": { "A": [{ "type": "slots", "stick": ["over", "under"] }] },
+  "pickups": [{ "name": "A", "of": [{ "type": "slots", "stick": ["over", "under"] }] }],
   "weft": {
     "sett": 4,
     "pieces": [
